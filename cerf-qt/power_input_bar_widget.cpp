@@ -1,4 +1,5 @@
 #include "bar_widget_source.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/host/machine_power_input.h>
@@ -19,12 +20,13 @@ public:
     BarIcon     Icon() const override { return PowerInputIcon{input_.PowerFailed()}; }
 
     std::string Tooltip() const override {
-        return Name() + (input_.PowerFailed() ? " - failure asserted" : " - available");
+        return Name() + (input_.PowerFailed() ? UiTextUtf8(" - failure asserted") : UiTextUtf8(" - available"));
     }
 
     std::vector<MenuItem> Menu() override {
         const bool failed = input_.PowerFailed();
-        return {MenuItem::Check("Assert power-fail input", failed, [this, failed] { input_.SetPowerFailed(!failed); })};
+        return {MenuItem::Check(UiTextUtf8("Assert power-fail input"), failed,
+                                [this, failed] { input_.SetPowerFailed(!failed); })};
     }
 
 private:

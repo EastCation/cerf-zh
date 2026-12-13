@@ -1,0 +1,101 @@
+name: zh-cn-mirror
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Dispatch the downstream build workflow after synchronization
+        required: false
+        default: true
+        type: boolean
+  schedule:
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: zh-cn-mirror
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_REPOSITORY: https://github.com/gweslab/cerf.git
+  UPSTREAM_BRANCH: main
+  CHINESE_BRANCH: zh-cn
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Chinese branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Merge upstream
+        shell: bash
+        run: |
+          git remote add upstream "$UPSTREAM_REPOSITORY" 2>/dev/null || true
+          git fetch upstream "$UPSTREAM_BRANCH"
+          if git show-ref --verify --quiet "refs/remotes/origin/$CHINESE_BRANCH"; then
+            git checkout -b "$CHINESE_BRANCH" "origin/$CHINESE_BRANCH"
+          else
+            git checkout -b "$CHINESE_BRANCH"
+          fi
+          # A conflict keeps the Chinese side, because a translated call site differs from
+          # upstream on the same line. The next extract and translate steps pick up the
+          # upstream text that merged cleanly.
+          git merge --no-edit -X ours "upstream/$UPSTREAM_BRANCH"
+
+      - name: Install Qt tools
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.4"
+          host: linux
+          target: desktop
+          modules: qtsvg qtshadertools qtdeclarative
+          cache: true
+
+      - name: Extract and merge translations
+        shell: bash
+        run: |
+          python tools/i18n_sync.py extract
+
+      - name: Translate new entries
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+        run: python tools/i18n_sync.py translate
+
+      - name: Validate translations
+        shell: bash
+        run: |
+          python tools/i18n_sync.py check
+          python tmp/i18n/scan_ui.py
+          python tmp/i18n/check.py
+
+      - name: Generate runtime catalog and QM file
+        shell: bash
+        run: |
+          python tools/i18n_sync.py json
+          python tools/i18n_sync.py compile
+
+      - name: Commit Chinese catalog
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync Chinese translation with upstream"
+          fi
+          git push origin "$CHINESE_BRANCH"
+
+      - name: Trigger downstream build and release
+        if: ${{ inputs.publish != false }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build.yml --ref "$CHINESE_BRANCH"

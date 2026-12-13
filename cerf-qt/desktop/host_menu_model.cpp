@@ -20,6 +20,8 @@
 #include "desktop_guest_follow.h"
 #include "qt_manager_window_opener.h"
 
+#include "../ui_translation.h"
+
 #include <cerfcore/boards/board_context.h>
 #include <cerfcore/boot/guest_cold_boot.h>
 #include <cerfcore/core/cerf_emulator.h>
@@ -38,13 +40,13 @@ namespace cerffrontend {
 
 REGISTER_SERVICE(HostMenuModel);
 
-const char* HostMenuModel::Title(int index) const {
+std::string HostMenuModel::Title(int index) const {
     switch (index) {
-        case 0: return "Actions";
-        case 1: return "View";
-        case 2: return "Help";
+        case 0: return UiTextUtf8("Actions");
+        case 1: return UiTextUtf8("View");
+        case 2: return UiTextUtf8("Help");
     }
-    return "";
+    return std::string();
 }
 
 std::vector<MenuItem> HostMenuModel::Build(int index) {
@@ -66,9 +68,9 @@ void HostMenuModel::PickStateFile(bool save) {
 }
 
 void HostMenuModel::ConfirmHardReset() {
-    if (emu_.Get<YesNoPrompt>().Ask("Hard reset - " CERF_PRODUCT_NAME,
-                                    "Hard reset clears all guest RAM.\nUnsaved guest data and the object store are "
-                                    "lost.\n\nContinue?",
+    if (emu_.Get<YesNoPrompt>().Ask(UiTextUtf8("Hard reset") + " - " CERF_PRODUCT_NAME,
+                                    UiTextUtf8("Hard reset clears all guest RAM.\nUnsaved guest data and the object "
+                                               "store are lost.\n\nContinue?"),
                                     YesNoLevel::kWarning, YesNoEnter::kNo) == PromptAnswer::kYes)
         emu_.Get<cerfcore::GuestColdBoot>().RequestHardResetFromHost();
 }
@@ -77,26 +79,27 @@ std::vector<MenuItem> HostMenuModel::Actions() {
     auto&       key   = emu_.Get<HostKeyBinding>();
     auto&       pause = emu_.Get<cerfcore::EmulationPause>();
     std::vector<MenuItem> items;
-    items.push_back(MenuItem::Action("Save state…", [this] { PickStateFile(true); }));
-    items.push_back(MenuItem::Action("Load state…", [this] { PickStateFile(false); }));
+    items.push_back(MenuItem::Action(UiTextUtf8("Save state…"), [this] { PickStateFile(true); }));
+    items.push_back(MenuItem::Action(UiTextUtf8("Load state…"), [this] { PickStateFile(false); }));
     items.push_back(MenuItem{});
 
-    MenuItem toggle = MenuItem::Action((pause.IsUserPaused() ? "Resume\t" : "Pause\t") + key.LabelWith("P"),
-                                       [this] { emu_.Get<cerfcore::EmulationPause>().Toggle(); });
+    MenuItem toggle =
+        MenuItem::Action((pause.IsUserPaused() ? UiTextUtf8("Resume") : UiTextUtf8("Pause")) + "\t" + key.LabelWith("P"),
+                         [this] { emu_.Get<cerfcore::EmulationPause>().Toggle(); });
     toggle.enabled = pause.UserCanToggle();
     items.push_back(std::move(toggle));
-    items.push_back(MenuItem::Action("Send Ctrl+Alt+Del\t" + key.LabelWith("Del"),
+    items.push_back(MenuItem::Action(UiTextUtf8("Send Ctrl+Alt+Del") + "\t" + key.LabelWith("Del"),
                                      [this] { emu_.Get<cerfcore::KeyboardRouter>().SendCtrlAltDel(); }));
     if (emu_.Get<cerfcore::AutoCalibration>().CanPress())
-        items.push_back(MenuItem::Action("Calibrate screen", [this] {
+        items.push_back(MenuItem::Action(UiTextUtf8("Calibrate screen"), [this] {
             emu_.Get<cerfcore::AutoCalibration>().Request(cerfcore::CalibrationRequest{});
         }));
     items.push_back(MenuItem{});
-    items.push_back(
-        MenuItem::Action("Soft reset", [this] { emu_.Get<cerfcore::GuestCpuReset>().WarmResetFromHost(); }));
-    items.push_back(MenuItem::Action("Hard reset…", [this] { ConfirmHardReset(); }));
+    items.push_back(MenuItem::Action(UiTextUtf8("Soft reset"),
+                                     [this] { emu_.Get<cerfcore::GuestCpuReset>().WarmResetFromHost(); }));
+    items.push_back(MenuItem::Action(UiTextUtf8("Hard reset…"), [this] { ConfirmHardReset(); }));
     items.push_back(MenuItem{});
-    MenuItem settings = MenuItem::Action("Settings…", [this] {
+    MenuItem settings = MenuItem::Action(UiTextUtf8("Settings…"), [this] {
         emu_.Get<QtManagerWindowOpener>().OpenSettings(settings_page::kHome, EmulatedDeviceLine());
     });
     settings.role     = MenuRole::kSettings;
@@ -150,13 +153,13 @@ std::vector<MenuItem> HostMenuModel::View() {
     items.push_back(MenuItem{});
     if (NativeMenuBar::Active()) {
         const auto& hud  = emu_.Get<HudSelection>();
-        MenuItem    show = MenuItem::Check("Show HUD", hud.Shown(), [this] { emu_.Get<HudSelection>().Toggle(); });
+        MenuItem show = MenuItem::Check(UiTextUtf8("Show HUD"), hud.Shown(), [this] { emu_.Get<HudSelection>().Toggle(); });
         show.enabled     = hud.CanShow();
         items.push_back(std::move(show));
     }
     items.push_back(emu_.Get<ViewRotation>().MenuRow());
     items.push_back(MenuItem{});
-    items.push_back(MenuItem::Check("Match guest size", emu_.Get<DesktopGuestFollow>().FollowsGuest(),
+    items.push_back(MenuItem::Check(UiTextUtf8("Match guest size"), emu_.Get<DesktopGuestFollow>().FollowsGuest(),
                                     [this] { emu_.Get<QtEmulatorWindow>().MatchGuestSize(); }));
     return items;
 }
@@ -164,11 +167,11 @@ std::vector<MenuItem> HostMenuModel::View() {
 std::vector<MenuItem> HostMenuModel::Help() {
     std::vector<MenuItem> items;
     items.push_back(
-        MenuItem::Action("Tutorial", [this] { emu_.Get<QtManagerWindowOpener>().OpenTutorial(); }));
-    items.push_back(MenuItem::Action("Articles (opens in browser)",
+        MenuItem::Action(UiTextUtf8("Tutorial"), [this] { emu_.Get<QtManagerWindowOpener>().OpenTutorial(); }));
+    items.push_back(MenuItem::Action(UiTextUtf8("Articles (opens in browser)"),
                                      [this] { emu_.Get<LinkOpener>().Open(kArticlesUrl.text); }));
     items.push_back(MenuItem{});
-    MenuItem about = MenuItem::Action("About", [this] {
+    MenuItem about = MenuItem::Action(UiTextUtf8("About"), [this] {
         emu_.Get<QtManagerWindowOpener>().OpenSettings(settings_page::kAbout, EmulatedDeviceLine());
     });
     about.role = MenuRole::kAbout;
@@ -179,7 +182,7 @@ std::vector<MenuItem> HostMenuModel::Help() {
 std::string HostMenuModel::EmulatedDeviceLine() const {
     auto& board = emu_.Get<cerfcore::BoardContext>();
     if (board.GetBoardId().empty()) return std::string();
-    return std::string("Emulating:  ") + board.BoardName() + "  ·  " + board.SocName();
+    return UiTextUtf8("Emulating:") + "  " + board.BoardName() + "  ·  " + board.SocName();
 }
 
 }

@@ -3,6 +3,7 @@
 #include "enterprise_config.h"
 #include "qt_resource_paths.h"
 #include "resource_paths_text.h"
+#include "ui_translation.h"
 
 #include <cerfcore/boards/board_context.h>
 #include <cerfcore/core/cerf_emulator.h>
@@ -24,12 +25,12 @@ void BootScreen::OnReady() {
 }
 
 std::string BootScreen::Label() const {
-    if (Latched()) return "LCD is rendering.";
+    if (Latched()) return UiTextUtf8("LCD is rendering.");
     if (RestartSerial() != 0) {
         const char* over = restart_label_.load(std::memory_order_acquire);
-        return over ? over : "Rebooting...";
+        return over ? over : UiTextUtf8("Rebooting...");
     }
-    return "Booting " + short_name_ + "...";
+    return UiTextUtf8("Booting ") + short_name_ + UiTextUtf8("...");
 }
 
 void BootScreen::Restart() {

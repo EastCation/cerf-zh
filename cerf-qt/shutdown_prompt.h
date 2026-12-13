@@ -22,21 +22,21 @@ public:
 
     static bool Exits(std::optional<ShutdownAction> action);
 
-    const char* Title() const;
-    const char* Heading() const;
-    const char* Intro(ShutdownTrigger trigger) const;
-    const char* ActionLabel(ShutdownAction action) const;
-    const char* ActionDescription(ShutdownAction action) const;
-    const char* CancelLabel(ShutdownTrigger trigger) const;
-    const char* RememberLabel() const;
-    const char* SaveTitle() const;
+    std::string Title() const;
+    std::string Heading() const;
+    std::string Intro(ShutdownTrigger trigger) const;
+    std::string ActionLabel(ShutdownAction action) const;
+    std::string ActionDescription(ShutdownAction action) const;
+    std::string CancelLabel(ShutdownTrigger trigger) const;
+    std::string RememberLabel() const;
+    std::string SaveTitle() const;
     std::string SaveDetail() const;
     const char* SaveLinkUrl() const;
-    const char* SaveLinkText() const;
+    std::string SaveLinkText() const;
     bool        CountsDown(ShutdownTrigger trigger) const;
     bool        SaveByDefault() const;
-    const char* PlugInAcQuestion() const;
-    const char* PlugInAcReason() const;
+    std::string PlugInAcQuestion() const;
+    std::string PlugInAcReason() const;
 
     std::vector<ShutdownAction> Actions() const;
     bool                        Unattended() const;

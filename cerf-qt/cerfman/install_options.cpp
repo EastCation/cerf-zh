@@ -1,4 +1,5 @@
 #include "install_options.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/product_name.h>
 
@@ -13,12 +14,12 @@ constexpr char kNoLaunchArg[]    = "--do-not-launch-after-install";
 }
 
 QString InstallOptions::Heading() const {
-    return (fresh ? QStringLiteral("Installing %1…") : QStringLiteral("Upgrading %1…"))
+    return (fresh ? UiText("Installing %1…") : UiText("Upgrading %1…"))
         .arg(QString::fromUtf8(CERF_PRODUCT_NAME));
 }
 
 QString InstallOptions::FailedTitle() const {
-    return fresh ? QStringLiteral("Install failed") : QStringLiteral("Upgrade failed");
+    return fresh ? UiText("Install failed") : UiText("Upgrade failed");
 }
 
 QStringList InstallOptions::CarriedArguments() const {

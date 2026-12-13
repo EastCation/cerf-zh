@@ -17,7 +17,7 @@ public:
     enum class StatusKind { kInfo, kOk, kFail };
 
     struct Column {
-        const char* title;
+        std::string title;
         int         width;
     };
 

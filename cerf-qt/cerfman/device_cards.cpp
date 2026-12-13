@@ -11,6 +11,7 @@
 #include "manager_operations.h"
 #include "starting_devices.h"
 #include "text_compare.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 
@@ -43,9 +44,9 @@ QString RunStateName(RunStateKind kind) {
 }
 
 QString CardStatus(const RunState& state) {
-    if (state.kind == RunStateKind::kRunning) return QStringLiteral("Running");
+    if (state.kind == RunStateKind::kRunning) return UiText("Running");
     if (state.saved) return SavedStateCaption(*state.saved);
-    return QStringLiteral("Powered off");
+    return UiText("Powered off");
 }
 
 struct CardPreview {
@@ -107,9 +108,9 @@ QVariantMap DeviceCards::Rows(const QString& query) const {
             {QStringLiteral("subtitle"), texts.CardSubtitle(device)},
             {QStringLiteral("detail"), texts.PanelDetail(device)},
             {QStringLiteral("arch"), boards.ArchName(device.meta.board_id)},
-            {QStringLiteral("status"), starting ? QStringLiteral("Started") : CardStatus(state)},
+            {QStringLiteral("status"), starting ? UiText("Started") : CardStatus(state)},
             {QStringLiteral("state"), RunStateName(running ? RunStateKind::kRunning : state.kind)},
-            {QStringLiteral("launchLabel"), running ? QStringLiteral("Show") : QStringLiteral("Run")},
+            {QStringLiteral("launchLabel"), running ? UiText("Show") : UiText("Run")},
             {QStringLiteral("saved"), !running && state.kind == RunStateKind::kSaved},
             {QStringLiteral("removable"), !running},
             {QStringLiteral("preview"), preview.url},
@@ -124,7 +125,7 @@ QVariantMap DeviceCards::Rows(const QString& query) const {
 }
 
 QString DeviceCards::UpdateRomsLabel(int count) const {
-    return count == 1 ? QStringLiteral("Update 1 ROM") : QStringLiteral("Update %1 ROMs").arg(count);
+    return count == 1 ? UiText("Update 1 ROM") : UiText("Update %1 ROMs").arg(count);
 }
 
 QString DeviceCards::RunningState() const { return QString::fromLatin1(kRunningState); }
@@ -157,7 +158,7 @@ QVariantMap DeviceCards::Details(const QString& name) const {
     QVariantMap source = source_of(QString(), QString(), QString());
     if (device.meta.source) {
         const DeviceSource& src = *device.meta.source;
-        source = source_of(src.is_community_member ? QStringLiteral("Contributed by:") : QStringLiteral("Source:"),
+        source = source_of(src.is_community_member ? UiText("Contributed by:") : UiText("Source:"),
                            src.name, !src.website.isEmpty() ? src.website : src.origin);
     }
 
@@ -177,7 +178,7 @@ QVariantMap DeviceCards::Details(const QString& name) const {
     for (qsizetype i = 0; i < icons.size(); ++i)
         unsupported_parts.append(QVariantMap{
             {QStringLiteral("icon"), icons[i]},
-            {QStringLiteral("tip"), QStringLiteral("The emulator might produce no effect or crash if you access %1")
+            {QStringLiteral("tip"), UiText("The emulator might produce no effect or crash if you access %1")
                                         .arg(QLocale().createSeparatedList(icon_names[i]))}});
 
     const QStringList note_lines = device.meta.notes + boards.Notes(device.meta.board_id);
@@ -192,9 +193,9 @@ QVariantMap DeviceCards::Details(const QString& name) const {
             {QStringLiteral("key"), package.remote.key},
             {QStringLiteral("name"), package.remote.name},
             {QStringLiteral("installs"), package.HasUpdate() || !package.installed},
-            {QStringLiteral("actionLabel"), package.HasUpdate()  ? QStringLiteral("Update")
-                                            : package.installed ? QStringLiteral("Delete")
-                                                                : QStringLiteral("Get")}});
+            {QStringLiteral("actionLabel"), package.HasUpdate()  ? UiText("Update")
+                                            : package.installed ? UiText("Delete")
+                                                                : UiText("Get")}});
     }
 
     return details(device.name, device.meta.description.trimmed(), source, unsupported_parts, notes, packages);

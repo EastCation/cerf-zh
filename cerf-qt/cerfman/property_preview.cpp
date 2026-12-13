@@ -10,6 +10,8 @@
 #include "property_options.h"
 #include "property_sheet.h"
 
+#include "../ui_translation.h"
+
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/core/device_config_keys.h>
 
@@ -27,7 +29,7 @@ namespace sp = sheet_page;
 
 QVariant Row(const QString& key, const QString& value) { return QVariantList{key, value}; }
 
-QString OnText(bool on) { return on ? QStringLiteral("On") : QStringLiteral("Off"); }
+QString OnText(bool on) { return on ? UiText("On") : UiText("Off"); }
 
 QVariant ValueAt(const Json& data, const char* key) {
     const auto it = data.find(key);
@@ -81,30 +83,30 @@ QVariantList PropertyPreview::BoardRows(const PropertySheet& sheet) const {
 
 QVariantList PropertyPreview::GuestAdditionsRows(const PropertySheet& sheet) const {
     const Json&  data = sheet.Data();
-    QVariantList rows{Row(QStringLiteral("Status"),
-                          sheet.GuestAdditionsOn() ? QStringLiteral("Enabled") : QStringLiteral("Disabled"))};
+    QVariantList rows{Row(UiText("Status"),
+                          sheet.GuestAdditionsOn() ? UiText("Enabled") : UiText("Disabled"))};
     if (!sheet.GuestAdditionsOn()) return rows;
     auto&         options = emu_.Get<PropertyOptions>();
     const QString share   = sheet.ShareFolder();
     if (!share.isEmpty()) {
-        rows.append(Row(QStringLiteral("Share folder"), LocationName(share)));
-        rows.append(Row(QStringLiteral("Mount point"), options.MountPointPath(sheet.MountPoint())));
+        rows.append(Row(UiText("Share folder"), LocationName(share)));
+        rows.append(Row(UiText("Mount point"), options.MountPointPath(sheet.MountPoint())));
     }
     if (data.contains(pf::kWidth))
-        rows.append(Row(QStringLiteral("Display resolution"),
+        rows.append(Row(UiText("Display resolution"),
                         options.ResolutionLabel(ValueAt(data, pf::kWidth), ValueAt(data, pf::kHeight), sheet.AutoSize())));
     if (data.contains(pf::kBpp))
-        rows.append(Row(QStringLiteral("Color depth"), options.BppLabel(ValueAt(data, pf::kBpp), sheet.AutoDepth())));
+        rows.append(Row(UiText("Color depth"), options.BppLabel(ValueAt(data, pf::kBpp), sheet.AutoDepth())));
     if (data.contains(pf::kPalette))
-        rows.append(Row(QStringLiteral("Indexed palette"), sheet.PaletteLabel(sheet.PaletteChoice())));
-    if (data.contains(pf::kDpi)) rows.append(Row(QStringLiteral("DPI"), options.DpiLabel(ValueAt(data, pf::kDpi))));
+        rows.append(Row(UiText("Indexed palette"), sheet.PaletteLabel(sheet.PaletteChoice())));
+    if (data.contains(pf::kDpi)) rows.append(Row(UiText("DPI"), options.DpiLabel(ValueAt(data, pf::kDpi))));
     if (data.contains(pf::kFontSize))
-        rows.append(Row(QStringLiteral("Font size"), options.FontSizeLabel(ValueAt(data, pf::kFontSize))));
+        rows.append(Row(UiText("Font size"), options.FontSizeLabel(ValueAt(data, pf::kFontSize))));
     if (data.contains(pf::kClearType))
-        rows.append(Row(QStringLiteral("ClearType"), options.CleartypeLabel(ValueAt(data, pf::kClearType))));
+        rows.append(Row(UiText("ClearType"), options.CleartypeLabel(ValueAt(data, pf::kClearType))));
     if (data.contains(pf::kColorScheme)) {
         auto& schemes = emu_.Get<GaColorSchemeCatalog>();
-        rows.append(Row(QStringLiteral("Color scheme"), schemes.Label(schemes.ChoiceOf(ValueAt(data, pf::kColorScheme)))));
+        rows.append(Row(UiText("Color scheme"), schemes.Label(schemes.ChoiceOf(ValueAt(data, pf::kColorScheme)))));
     }
     return rows;
 }
@@ -112,9 +114,9 @@ QVariantList PropertyPreview::GuestAdditionsRows(const PropertySheet& sheet) con
 QVariantList PropertyPreview::DisplayRows(const PropertySheet& sheet) const {
     const Json& data    = sheet.Data();
     auto&       options = emu_.Get<PropertyOptions>();
-    return {Row(QStringLiteral("Display resolution"),
+    return {Row(UiText("Display resolution"),
                 options.ResolutionLabel(ValueAt(data, pf::kWidth), ValueAt(data, pf::kHeight), sheet.AutoSize())),
-            Row(QStringLiteral("Color depth"), options.BppLabel(ValueAt(data, pf::kBpp), 0))};
+            Row(UiText("Color depth"), options.BppLabel(ValueAt(data, pf::kBpp), 0))};
 }
 
 QVariantList PropertyPreview::CpuRows(const PropertySheet& sheet) const {
@@ -123,9 +125,9 @@ QVariantList PropertyPreview::CpuRows(const PropertySheet& sheet) const {
     auto&             options   = emu_.Get<PropertyOptions>();
     auto&             cpu       = emu_.Get<CpuConfigCatalog>();
     QVariantList      rows{
-        Row(QStringLiteral("CPU rate multiplier"),
+        Row(UiText("CPU rate multiplier"),
             options.MultiplierLabel(options.MultiplierChoice(ValueAt(sheet.Data(), cerfcore::config_key::kCpuRateMultiplier)))),
-        Row(QStringLiteral("Preset"), cpu.PresetLabel(board_id, overrides))};
+        Row(UiText("Preset"), cpu.PresetLabel(board_id, overrides))};
     for (const auto& [name, value] : cpu.OverrideRows(board_id, overrides)) rows.append(Row(name, value));
     return rows;
 }
@@ -133,21 +135,21 @@ QVariantList PropertyPreview::CpuRows(const PropertySheet& sheet) const {
 QVariantList PropertyPreview::ShaderRows(const PropertySheet& sheet) const {
     QStringList names;
     for (const QString& preset : sheet.ShaderChain()) names.append(QFileInfo(preset).completeBaseName());
-    return {Row(QStringLiteral("Shaders"), names.isEmpty() ? QStringLiteral("None") : names.join(QStringLiteral(", "))),
-            Row(QStringLiteral("Shaders on screenshots"), OnText(sheet.ShaderScreenshots()))};
+    return {Row(UiText("Shaders"), names.isEmpty() ? UiText("None") : names.join(QStringLiteral(", "))),
+            Row(UiText("Shaders on screenshots"), OnText(sheet.ShaderScreenshots()))};
 }
 
 QVariantList PropertyPreview::EmulatorRows(const PropertySheet& sheet) const {
     const Json& data    = sheet.Data();
     auto&       options = emu_.Get<PropertyOptions>();
-    QVariantList rows{Row(QStringLiteral("Throttle multiplier"),
+    QVariantList rows{Row(UiText("Throttle multiplier"),
                           options.MultiplierLabel(
                               options.MultiplierChoice(ValueAt(data, cerfcore::config_key::kThrottleMultiplier)))),
-                      Row(QStringLiteral("HUD"), options.HudLabel(sheet.Hud(), sheet.BoardId()))};
-    if (sheet.FullScreenSetting()) rows.append(Row(QStringLiteral("Borderless full screen"), OnText(sheet.FullScreen())));
-    rows.append(Row(QStringLiteral("Detach internet connection"), OnText(!sheet.NetworkEnabled())));
+                      Row(UiText("HUD"), options.HudLabel(sheet.Hud(), sheet.BoardId()))};
+    if (sheet.FullScreenSetting()) rows.append(Row(UiText("Borderless full screen"), OnText(sheet.FullScreen())));
+    rows.append(Row(UiText("Detach internet connection"), OnText(!sheet.NetworkEnabled())));
     if (sheet.DoubleTapHelperSetting())
-        rows.append(Row(QStringLiteral("Double-tap helper"), OnText(sheet.DoubleTapHelper())));
-    rows.append(Row(QStringLiteral("Automatic calibration"), OnText(sheet.AutomaticCalibration())));
+        rows.append(Row(UiText("Double-tap helper"), OnText(sheet.DoubleTapHelper())));
+    rows.append(Row(UiText("Automatic calibration"), OnText(sheet.AutomaticCalibration())));
     return rows;
 }

@@ -9,6 +9,7 @@
 #include "../install_root_files.h"
 #include "../product_links.h"
 #include "../version.h"
+#include "ui_translation.h"
 
 #define NOMINMAX
 #include <windows.h>
@@ -81,7 +82,7 @@ bool RegisterUninstallEntry(const QString& install_dir, const QString& frontend_
     const LONG opened = RegCreateKeyExW(HKEY_CURRENT_USER, shell_integration::kUninstallKey, 0, nullptr, 0,
                                         KEY_SET_VALUE, nullptr, &key, nullptr);
     if (opened != ERROR_SUCCESS) {
-        error = QStringLiteral("cannot create the uninstall registry key (%1)").arg(HostErrorText(uint32_t(opened)));
+        error = UiText("cannot create the uninstall registry key (%1)").arg(HostErrorText(uint32_t(opened)));
         return false;
     }
     const QString version = QStringLiteral("%1.%2.%3.%4")
@@ -103,13 +104,13 @@ bool RegisterUninstallEntry(const QString& install_dir, const QString& frontend_
         SetDword(key, L"EstimatedSize", DWORD(DirectoryKilobytes(install_dir)), status);
     RegCloseKey(key);
     if (!written)
-        error = QStringLiteral("cannot write the uninstall registry values (%1)").arg(HostErrorText(uint32_t(status)));
+        error = UiText("cannot write the uninstall registry values (%1)").arg(HostErrorText(uint32_t(status)));
     return written;
 }
 
 bool Create(const InstallRetryGate& gate, const QString& what, const InstallRetryGate::Action& action) {
-    return gate.Run(QStringLiteral("Create failed"), QStringLiteral("Creating %1").arg(what),
-                    QStringLiteral("%1 not created").arg(what), action);
+    return gate.Run(UiText("Create failed"), UiText("Creating %1").arg(what),
+                    UiText("%1 not created").arg(what), action);
 }
 
 }
@@ -122,12 +123,12 @@ void FinalizeInstall(const QString& install_dir, const QStringList&, const QStri
     OwnedIntegration       replaced;
     if (options.desktop_icon || owned.former_desktop_shortcut || (!options.fresh && owned.desktop_shortcut))
         replaced.former_desktop_shortcut =
-            Create(gate, QStringLiteral("the desktop shortcut"),
+            Create(gate, UiText("the desktop shortcut"),
                    [&](QString& failure) { return CreateDesktopShortcut(frontend_path, failure); }) &&
             owned.former_desktop_shortcut;
     if (options.start_menu || owned.former_start_menu || (!options.fresh && owned.start_menu))
         replaced.former_start_menu =
-            Create(gate, QStringLiteral("the Start menu entries"),
+            Create(gate, UiText("the Start menu entries"),
                    [&](QString& failure) { return CreateStartMenuEntries(frontend_path, uninstaller, failure); }) &&
             owned.former_start_menu;
     const RemovalHost host{[&](const std::wstring& line) { gate.Report(QString::fromStdWString(line)); },
@@ -136,6 +137,6 @@ void FinalizeInstall(const QString& install_dir, const QStringList&, const QStri
                            }};
     RemoveShellIntegration(replaced, host);
     if (options.fresh || owned.uninstall_entry)
-        Create(gate, QStringLiteral("the Programs and Features entry"),
+        Create(gate, UiText("the Programs and Features entry"),
                [&](QString& failure) { return RegisterUninstallEntry(install_dir, frontend_path, uninstaller, failure); });
 }

@@ -10,6 +10,7 @@
 
 #include "../CerfStyle/touch_frontend.h"
 #include "../shader_selection.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 
@@ -32,7 +33,7 @@ QString ShadersRoot() { return CleanPath(QString::fromStdString(cerffrontend::Sh
 
 OperationResult Finish(bool done, bool existed, const QString& name, const QString& target, QString& error) {
     if (done && ShaderCatalog::PresetPaths(target).isEmpty()) {
-        error = QStringLiteral("%1 holds no .slangp preset.").arg(name);
+        error = UiText("%1 holds no .slangp preset.").arg(name);
         done  = false;
     }
     if (done) return OperationResult::kDone;
@@ -45,7 +46,7 @@ OperationResult ExtractArchive(const QString& source, const QString& name, const
                                const OperationProgress& progress, QString& error) {
     QTemporaryDir staging;
     if (!staging.isValid()) {
-        error = QStringLiteral("cannot create a temporary folder (%1)").arg(staging.errorString());
+        error = UiText("cannot create a temporary folder (%1)").arg(staging.errorString());
         return OperationResult::kFailed;
     }
     const bool            existed   = EntryExists(PathOf(target));
@@ -57,7 +58,7 @@ OperationResult ExtractArchive(const QString& source, const QString& name, const
 OperationResult CopyFolder(const QString& source, const QString& name, const QString& target, QString& error) {
     const QString root = ShadersRoot();
     if (PathInside(root, source) || PathInside(source, root)) {
-        error = QStringLiteral("%1 is inside the shaders folder, or holds it.").arg(QDir::toNativeSeparators(source));
+        error = UiText("%1 is inside the shaders folder, or holds it.").arg(QDir::toNativeSeparators(source));
         return OperationResult::kFailed;
     }
     const bool      existed = EntryExists(PathOf(target));
@@ -77,12 +78,12 @@ void ShaderImport::ImportArchive(const QUrl& url) {
     const QString name   = PathDisplayName(source);
     const QString target = ShadersRoot() + QLatin1Char('/') + QFileInfo(name).completeBaseName();
     emu_.Get<ManagerOperations>().Run(
-        QStringLiteral("Importing %1…").arg(name),
+        UiText("Importing %1…").arg(name),
         [source, name, target](const OperationProgress& progress, QString& error) {
             if (!MakeDirectory(ShadersRoot(), error)) return OperationResult::kFailed;
             return ExtractArchive(source, name, target, progress, error);
         },
-        QStringLiteral("Imported %1").arg(name), [this](OperationResult result) {
+        UiText("Imported %1").arg(name), [this](OperationResult result) {
             if (result == OperationResult::kDone) emu_.Get<ShaderCatalog>().Changed();
         });
 }
@@ -94,12 +95,12 @@ void ShaderImport::ImportFolder(const QUrl& url) {
     const QString name   = QFileInfo(source).fileName();
     const QString target = ShadersRoot() + QLatin1Char('/') + name;
     emu_.Get<ManagerOperations>().Run(
-        QStringLiteral("Importing %1…").arg(name),
+        UiText("Importing %1…").arg(name),
         [source, name, target](const OperationProgress&, QString& error) {
             if (!MakeDirectory(ShadersRoot(), error)) return OperationResult::kFailed;
             return CopyFolder(source, name, target, error);
         },
-        QStringLiteral("Imported %1").arg(name), [this](OperationResult result) {
+        UiText("Imported %1").arg(name), [this](OperationResult result) {
             if (result == OperationResult::kDone) emu_.Get<ShaderCatalog>().Changed();
         });
 }

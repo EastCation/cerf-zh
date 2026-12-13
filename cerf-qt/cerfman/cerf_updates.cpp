@@ -17,6 +17,7 @@
 #include <cerfcore/platform/host_process.h>
 #include "../frontend_config.h"
 #include "../product_links.h"
+#include "ui_translation.h"
 
 #include <QUrl>
 #include <QVariant>
@@ -54,7 +55,7 @@ void CerfUpdates::Check() {
                                            QString::fromLatin1(host_branch_table::kLatestName))
                                : QString::fromLatin1(cerffrontend::kStableReleaseApiUrl.text));
     const HttpClient::Headers headers = unstable ? HttpClient::Headers() : HttpClient::GitHubApiHeaders();
-    SetStatus(QStringLiteral("Checking updates…"));
+    SetStatus(UiText("Checking updates…"));
     emu_.Get<HttpClient>().Get(url, headers, this,
                                [this, generation, unstable, branch](const QByteArray& body, const QString& error) {
                                    if (generation != generation_) return;
@@ -79,7 +80,7 @@ void CerfUpdates::Apply(const std::optional<CerfRelease>& release) {
         return;
     }
     release_ = release;
-    SetStatus(QStringLiteral("CERF %1 is available").arg(release->tag));
+    SetStatus(UiText("CERF %1 is available").arg(release->tag));
     if (SelfUpgradeSupported()) emit offerReady();
 }
 
@@ -87,10 +88,10 @@ QVariantMap CerfUpdates::Offer() const {
     const bool    upgradable = SelfUpgradeSupported();
     const QString product    = QString::fromUtf8(cerffrontend::kProductName);
     return QVariantMap{
-        {QStringLiteral("title"), QStringLiteral("Update available - %1").arg(product)},
+        {QStringLiteral("title"), UiText("Update available - %1").arg(product)},
         {QStringLiteral("message"),
-         upgradable ? QStringLiteral("%1 %2 is available. Would you like to upgrade?").arg(product, release_->tag)
-                    : QStringLiteral("%1 %2 is available.").arg(product, release_->tag)},
+         upgradable ? UiText("%1 %2 is available. Would you like to upgrade?").arg(product, release_->tag)
+                    : UiText("%1 %2 is available.").arg(product, release_->tag)},
         {QStringLiteral("upgradable"), upgradable},
         {QStringLiteral("tag"), release_->tag},
         {QStringLiteral("body"), release_->body},
@@ -104,23 +105,23 @@ QVariantMap CerfUpdates::RunningCheck() const {
     std::vector<uint32_t> pids;
     QString               error;
     if (!ProcessesRunningImage(self, pids, error))
-        return QVariantMap{{QStringLiteral("title"), QStringLiteral("Process check failed")},
+        return QVariantMap{{QStringLiteral("title"), UiText("Process check failed")},
                            {QStringLiteral("message"), error}};
     if (pids.empty()) return {};
-    return QVariantMap{{QStringLiteral("title"), QStringLiteral("The emulator is running")},
+    return QVariantMap{{QStringLiteral("title"), UiText("The emulator is running")},
                        {QStringLiteral("message"),
-                        QStringLiteral("%1 is running and its files cannot be replaced while it is.\n\nClose every "
+                        UiText("%1 is running and its files cannot be replaced while it is.\n\nClose every "
                                        "emulator window, then retry.")
                             .arg(QString::fromUtf8(cerffrontend::kProductName))}};
 }
 
 QVariantMap CerfUpdates::Upgrade() {
     if (!release_)
-        return FlowError(QStringLiteral("Upgrade unavailable"),
-                         QStringLiteral("The update check started again. Try again when it ends."));
+        return FlowError(UiText("Upgrade unavailable"),
+                         UiText("The update check started again. Try again when it ends."));
     if (session_ && !session_->Closed())
-        return FlowError(QStringLiteral("Upgrade in progress"),
-                         QStringLiteral("An upgrade is already running. Wait until its window closes."));
+        return FlowError(UiText("Upgrade in progress"),
+                         UiText("An upgrade is already running. Wait until its window closes."));
     CloseSession();
     session_ = std::make_unique<CerfUpgradeSession>(*release_, emu_.Get<HttpClient>().UserAgent());
     emu_.Get<cerfcore::Fatal>().Guard([this] {

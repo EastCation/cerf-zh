@@ -1,4 +1,5 @@
 #include "manager_operations.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/core/instance_threads.h>
@@ -48,8 +49,8 @@ void ManagerOperations::Start(std::function<void()> work) {
 
 bool ManagerOperations::RefuseWhileBusy() {
     if (!busy_) return false;
-    emit message(QStringLiteral("Operation in progress"),
-                 QStringLiteral("Wait until the current operation ends, then try again."));
+    emit message(UiText("Operation in progress"),
+                 UiText("Wait until the current operation ends, then try again."));
     return true;
 }
 
@@ -67,10 +68,10 @@ void ManagerOperations::Run(const QString& busy_label, Job job, const QString& s
                 SetBusy(false, QString());
                 if (result == OperationResult::kFailed) {
                     LOG(Manager, "operation failed: %s\n", qUtf8Printable(error));
-                    emit message(QStringLiteral("Operation failed"), error);
-                    emit status(QStringLiteral("Error."));
+                    emit message(UiText("Operation failed"), error);
+                    emit status(UiText("Error."));
                 } else if (result == OperationResult::kCancelled) {
-                    emit status(QStringLiteral("Cancelled."));
+                    emit status(UiText("Cancelled."));
                 } else {
                     emit status(success_status);
                 }
@@ -82,7 +83,7 @@ void ManagerOperations::Run(const QString& busy_label, Job job, const QString& s
 }
 
 void ManagerOperations::RunDeletion(const QString& subject, Job job) {
-    Run(QStringLiteral("Deleting %1…").arg(subject), std::move(job), QStringLiteral("Deleted %1").arg(subject));
+    Run(UiText("Deleting %1…").arg(subject), std::move(job), UiText("Deleted %1").arg(subject));
 }
 
 void ManagerOperations::RunSequence(std::vector<Step> steps) {
@@ -99,7 +100,7 @@ void ManagerOperations::RunStep(std::shared_ptr<std::vector<Step>> steps, size_t
         if (!errors->empty()) {
             QStringList lines;
             for (const auto& [label, error] : *errors) lines.append(QStringLiteral("%1: %2").arg(label, error));
-            emit message(QStringLiteral("Sequence completed with errors"), lines.join(QLatin1Char('\n')));
+            emit message(UiText("Sequence completed with errors"), lines.join(QLatin1Char('\n')));
         }
         emit devicesChanged();
         return;

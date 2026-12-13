@@ -9,6 +9,7 @@
 #include "pinch_simulation.h"
 #include "view_presentation.h"
 #include "view_rotation.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/core/fatal.h>
@@ -84,7 +85,7 @@ void CanvasInput::ShowLockHintOnce() {
     if (lock_hint_shown_) return;
     lock_hint_shown_ = true;
     emu_.Get<BalloonHint>().ShowUnderCaptureWidget(
-        "Mouse locked - press " + emu_.Get<HostKeyBinding>().Label() + " to release",
+        UiTextUtf8("Mouse locked - press ") + emu_.Get<HostKeyBinding>().Label() + UiTextUtf8(" to release"),
         kLockHintHoldMs);
 }
 

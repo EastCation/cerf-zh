@@ -1,4 +1,5 @@
 #include "bar_widget_source.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/host/machine_storage.h>
@@ -21,8 +22,9 @@ public:
 
     std::string Tooltip() const override {
         switch (storage_.Medium()) {
-            case cerfcore::StorageMedium::kNorFlash:  return "NOR Flash - " + Name();
-            case cerfcore::StorageMedium::kNandFlash: return "NAND Flash storage (" + storage_.ImagePath() + ")";
+            case cerfcore::StorageMedium::kNorFlash:  return UiTextUtf8("NOR Flash") + " - " + Name();
+            case cerfcore::StorageMedium::kNandFlash:
+                return UiTextUtf8("NAND Flash storage") + " (" + storage_.ImagePath() + ")";
             case cerfcore::StorageMedium::kHardDisk:  return Name();
         }
         return Name();

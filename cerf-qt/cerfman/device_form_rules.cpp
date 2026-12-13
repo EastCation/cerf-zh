@@ -3,6 +3,7 @@
 #include "device_directory.h"
 #include "device_file_value.h"
 #include "../qt_file_filters.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/core/cerf_paths.h>
@@ -83,7 +84,7 @@ bool IsAbsolute(const QString& path) { return cerfcore::IsAbsoluteHostPath(path.
 QString Shown(const QString& path) { return QDir::toNativeSeparators(path); }
 
 QString MissingFolderText(const QString& name, const QString& folder) {
-    return QStringLiteral("The folder for the %1 does not exist:\n%2").arg(name, Shown(folder));
+    return UiText("The folder for the %1 does not exist:\n%2").arg(name, Shown(folder));
 }
 
 }
@@ -144,7 +145,7 @@ QString DeviceFormRules::FileProblem(const DeviceFileType& type, const QVariantM
     const QString value = type.required ? EffectiveValue(type, given) : given;
     const QString name  = QString::fromStdString(type.name);
     if (value.isEmpty())
-        return IsRequired(type, files, base_dir) ? QStringLiteral("Pick the %1.").arg(name) : QString();
+        return IsRequired(type, files, base_dir) ? UiText("Pick the %1.").arg(name) : QString();
     const QString path = ResolveDeviceFileValue(value, base_dir);
     if (!IsStorage(type) || type.required || IsDocumentFileValue(path)) return MissingFileProblem(name, path);
     const QFileInfo info(path);
@@ -154,7 +155,7 @@ QString DeviceFormRules::FileProblem(const DeviceFileType& type, const QVariantM
             return MissingFolderText(name, folder);
         return QString();
     }
-    if (info.isDir()) return QStringLiteral("%1 must be a file, not a folder:\n%2").arg(name, Shown(path));
+    if (info.isDir()) return UiText("%1 must be a file, not a folder:\n%2").arg(name, Shown(path));
     if (!QFileInfo(info.path()).isDir())
         return MissingFolderText(name, info.path());
     return QString();
@@ -162,12 +163,12 @@ QString DeviceFormRules::FileProblem(const DeviceFileType& type, const QVariantM
 
 QString DeviceFormRules::MissingFileProblem(const QString& name, const QString& path) {
     if (cerfcore::host_platform::HostFileExists(path.toStdString())) return QString();
-    return QStringLiteral("%1 not found:\n%2").arg(name, Shown(path));
+    return UiText("%1 not found:\n%2").arg(name, Shown(path));
 }
 
 QString DeviceFormRules::Problem(const QString& board_id, const QVariantMap& files,
                                  const QString& base_dir) const {
-    if (board_id.isEmpty()) return QStringLiteral("Pick a board.");
+    if (board_id.isEmpty()) return UiText("Pick a board.");
     for (const DeviceFileType& type :
          emu_.Get<cerfcore::DeviceFileTypes>().ForBoard(board_id.toStdString())) {
         const QString reason = FileProblem(type, files, base_dir);

@@ -6,6 +6,7 @@
 #include "../frontend_config.h"
 #include "../shutdown_policy.h"
 #include "../shutdown_prompt.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/core/cerf_paths.h>
@@ -68,9 +69,9 @@ QVariantList EnterpriseModel::SplashValues() const {
 }
 
 QString EnterpriseModel::SplashLabel(const QString& value) const {
-    if (value == QLatin1String(EnterpriseConfig::kSplashEnterprise)) return QStringLiteral("Enterprise");
+    if (value == QLatin1String(EnterpriseConfig::kSplashEnterprise)) return UiText("Enterprise");
     if (value == QLatin1String(EnterpriseConfig::kSplashEnterpriseNoBadge))
-        return QStringLiteral("Enterprise (no badge)");
+        return UiText("Enterprise (no badge)");
     return QStringLiteral(CERF_PRODUCT_NAME);
 }
 
@@ -85,16 +86,16 @@ QVariantList EnterpriseModel::ShutdownActions() const {
     for (ShutdownAction action : ShutdownPolicy::AllActions())
         rows.append(QVariantMap{
             {QLatin1String(kIdField), QString::fromLatin1(ShutdownPolicy::Id(action))},
-            {QLatin1String(kLabelField), QString::fromUtf8(prompt.ActionLabel(action))},
+        {QLatin1String(kLabelField), QString::fromStdString(prompt.ActionLabel(action))},
             {QLatin1String(kCheckedField), std::find(allowed.begin(), allowed.end(), action) != allowed.end()}});
     return rows;
 }
 
 QString EnterpriseModel::Problem(const QVariantMap& values) const {
     if (values.value(QLatin1String(kPasswordField)).toString().toUcs4().size() < MinPasswordLength())
-        return QStringLiteral("The password must have at least %1 characters.").arg(MinPasswordLength());
+        return UiText("The password must have at least %1 characters.").arg(MinPasswordLength());
     if (!ShutdownPolicy::Usable(PickedActions(values)))
-        return QStringLiteral("The shutdown policy must allow at least one action.");
+        return UiText("The shutdown policy must allow at least one action.");
     return QString();
 }
 

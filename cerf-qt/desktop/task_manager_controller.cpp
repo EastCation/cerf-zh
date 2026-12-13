@@ -33,7 +33,7 @@ void TaskManagerController::FillColumns() {
     gate_.Run([this](cerfcore::CerfEmulator& emu) {
         columns_.clear();
         for (const Model::Column& column : emu.Get<Model>().Columns())
-            columns_.append(QVariantMap{{QStringLiteral("title"), QString::fromUtf8(column.title)},
+            columns_.append(QVariantMap{{QStringLiteral("title"), QString::fromStdString(column.title)},
                                         {QStringLiteral("width"), column.width}});
     });
     rows_.clear();

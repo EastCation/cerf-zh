@@ -1,6 +1,8 @@
 #include "task_manager_model.h"
 
 #include <cerfcore/core/cerf_emulator.h>
+#include "ui_translation.h"
+
 #include <cerfcore/core/utf16.h>
 #include <cerfcore/peripherals/cerf_virt/cerf_virt_task_manager_regs.h>
 
@@ -13,17 +15,6 @@ namespace cerffrontend {
 REGISTER_SERVICE(TaskManagerModel);
 
 namespace {
-
-constexpr TaskManagerModel::Column kPidColumn = {"PID", 90};
-
-const std::vector<TaskManagerModel::Column> kWindowColumns = {
-    {"Title", 230}, {"HWND", 90}, kPidColumn, {"Visible", 60},
-};
-
-const std::vector<TaskManagerModel::Column> kProcessColumns = {
-    {"Process", 150}, kPidColumn, {"Parent", 90}, {"Threads", 60}, {"Priority", 60},
-    {"Mem base", 90},
-};
 
 const char* ActionName(uint32_t code) {
     switch (code) {
@@ -74,7 +65,15 @@ bool SameWins(const std::vector<cerfcore::CerfVirtTaskManager::WinEntry>& a,
 }
 
 const std::vector<TaskManagerModel::Column>& TaskManagerModel::Columns() const {
-    return mode_ == Mode::kWindows ? kWindowColumns : kProcessColumns;
+    static const std::string pid = UiTextUtf8("PID");
+    static const std::vector<TaskManagerModel::Column> windows = {
+        {UiTextUtf8("Title"), 230}, {UiTextUtf8("HWND"), 90}, {pid, 90}, {UiTextUtf8("Visible"), 60},
+    };
+    static const std::vector<TaskManagerModel::Column> processes = {
+        {UiTextUtf8("Process"), 150}, {pid, 90},        {UiTextUtf8("Parent"), 90},
+        {UiTextUtf8("Threads"), 60},  {UiTextUtf8("Priority"), 60}, {UiTextUtf8("Mem base"), 90},
+    };
+    return mode_ == Mode::kWindows ? windows : processes;
 }
 
 void TaskManagerModel::SetStatus(std::string text, StatusKind kind) {
@@ -98,7 +97,7 @@ void TaskManagerModel::Open() {
     rows_.clear();
     awaiting_first_ = true;
     RequestActiveList();
-    SetStatus("Waiting for guest…", StatusKind::kInfo);
+    SetStatus(UiTextUtf8("Waiting for guest…"), StatusKind::kInfo);
 }
 
 void TaskManagerModel::SetMode(Mode m) {
@@ -111,7 +110,7 @@ void TaskManagerModel::SetMode(Mode m) {
     }
     awaiting_first_ = true;
     RequestActiveList();
-    SetStatus("Waiting for guest…", StatusKind::kInfo);
+    SetStatus(UiTextUtf8("Waiting for guest…"), StatusKind::kInfo);
 }
 
 void TaskManagerModel::ConsumeActionResult() {
@@ -119,31 +118,31 @@ void TaskManagerModel::ConsumeActionResult() {
     if (!r) return;
     if (r->code == cerfcore::CerfVirt::kTmCmdRun && r->ticket != run_ticket_) return;
     if (r->cancelled) {
-        SetStatus(std::string(ActionName(r->code)) + ": cancelled", StatusKind::kFail);
+        SetStatus(std::string(ActionName(r->code)) + UiTextUtf8(": cancelled"), StatusKind::kFail);
         return;
     }
     if (r->code == cerfcore::CerfVirt::kTmCmdRun) {
-        if (r->ok) SetStatus("success", StatusKind::kOk);
-        else       SetStatus(Format("failed (error %u)", r->guest_err), StatusKind::kFail);
+        if (r->ok) SetStatus(UiTextUtf8("success"), StatusKind::kOk);
+        else       SetStatus(Format(UiTextUtf8("failed (error %u)").c_str(), r->guest_err), StatusKind::kFail);
         return;
     }
     if (r->code == cerfcore::CerfVirt::kTmCmdList ||
         r->code == cerfcore::CerfVirt::kTmCmdListWindows) {
-        if (!r->ok) SetStatus(Format("list failed (error %u)", r->guest_err), StatusKind::kFail);
+        if (!r->ok) SetStatus(Format(UiTextUtf8("list failed (error %u)").c_str(), r->guest_err), StatusKind::kFail);
         return;
     }
     if (r->ok) {
-        SetStatus(std::string(ActionName(r->code)) + ": done", StatusKind::kOk);
+        SetStatus(std::string(ActionName(r->code)) + UiTextUtf8(": done"), StatusKind::kOk);
         return;
     }
-    SetStatus(std::string(ActionName(r->code)) + Format(" failed (error %u)", r->guest_err),
+    SetStatus(std::string(ActionName(r->code)) + Format(UiTextUtf8(" failed (error %u)").c_str(), r->guest_err),
               StatusKind::kFail);
 }
 
 bool TaskManagerModel::Tick() {
     if (!emu_.Get<cerfcore::CerfVirtTaskManager>().Available() && !awaiting_first_) {
         awaiting_first_ = true;
-        SetStatus("Waiting for guest…", StatusKind::kInfo);
+        SetStatus(UiTextUtf8("Waiting for guest…"), StatusKind::kInfo);
     }
     RequestActiveList();
     ConsumeActionResult();
@@ -194,8 +193,8 @@ void TaskManagerModel::FillRows() {
         for (const auto& wd : picked) {
             Row row;
             row.key = wd.hwnd;
-            row.cells = {wd.title.empty() ? std::string("(no title)") : cerfcore::Utf16ToUtf8(wd.title),
-                         Hex(wd.hwnd), Hex(wd.pid), wd.visible ? "Yes" : "No"};
+            row.cells = {wd.title.empty() ? UiTextUtf8("(no title)") : cerfcore::Utf16ToUtf8(wd.title),
+                         Hex(wd.hwnd), Hex(wd.pid), wd.visible ? UiTextUtf8("Yes") : UiTextUtf8("No")};
             rows_.push_back(std::move(row));
         }
         return;
@@ -212,15 +211,18 @@ void TaskManagerModel::FillRows() {
 
 std::string TaskManagerModel::Title() const {
     if (mode_ == Mode::kWindows)
-        return Format("Guest Task Manager - %u programs", static_cast<uint32_t>(rows_.size()));
+        return Format(UiTextUtf8("Guest Task Manager - %u programs").c_str(),
+                  static_cast<uint32_t>(rows_.size()));
     if (guest_total_ > procs_.size())
-        return Format("Guest Task Manager - %u of %u processes", static_cast<uint32_t>(procs_.size()), guest_total_);
-    return Format("Guest Task Manager - %u processes", static_cast<uint32_t>(procs_.size()));
+        return Format(UiTextUtf8("Guest Task Manager - %u of %u processes").c_str(),
+                  static_cast<uint32_t>(procs_.size()), guest_total_);
+    return Format(UiTextUtf8("Guest Task Manager - %u processes").c_str(), static_cast<uint32_t>(procs_.size()));
 }
 
 bool TaskManagerModel::HasSelection(bool selected) {
     if (selected) return true;
-    SetStatus(mode_ == Mode::kWindows ? "no window selected" : "no process selected", StatusKind::kFail);
+    SetStatus(mode_ == Mode::kWindows ? UiTextUtf8("no window selected") : UiTextUtf8("no process selected"),
+              StatusKind::kFail);
     return false;
 }
 
@@ -229,7 +231,7 @@ void TaskManagerModel::SwitchTo(bool selected, uint32_t key) {
     auto& svc = emu_.Get<cerfcore::CerfVirtTaskManager>();
     if (mode_ == Mode::kWindows) svc.RequestSwitchToWindow(key);
     else                         svc.RequestSwitchTo(key);
-    SetStatus("switching…", StatusKind::kInfo);
+    SetStatus(UiTextUtf8("switching…"), StatusKind::kInfo);
 }
 
 void TaskManagerModel::Kill(bool selected, uint32_t key) {
@@ -244,7 +246,7 @@ void TaskManagerModel::Kill(bool selected, uint32_t key) {
             }
     }
     emu_.Get<cerfcore::CerfVirtTaskManager>().RequestKill(pid);
-    SetStatus("killing…", StatusKind::kInfo);
+    SetStatus(UiTextUtf8("killing…"), StatusKind::kInfo);
 }
 
 void TaskManagerModel::Run(const std::u16string& command) {

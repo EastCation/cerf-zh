@@ -18,6 +18,7 @@
 #include <cerfcore/state/state_image_format.h>
 #include "../main_config.h"
 #include "../saved_state_preview.h"
+#include "ui_translation.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -75,8 +76,8 @@ QVariantMap DeviceActions::Launch(const QString& name, const QString& boot, cons
 
 QVariantMap DeviceActions::RefuseRunning(const QString& name) const {
     if (!Running(name)) return {};
-    return FlowError(QStringLiteral("Device is running"),
-                     QStringLiteral("%1 is running. Close it and try again.").arg(DisplayName(name)));
+    return FlowError(UiText("Device is running"),
+                     UiText("%1 is running. Close it and try again.").arg(DisplayName(name)));
 }
 
 QVariantMap DeviceActions::DiscardSavedState(const QString& name, const QString& state) {
@@ -89,8 +90,8 @@ QVariantMap DeviceActions::DiscardSavedState(const QString& name, const QString&
     for (const QString& file : files) {
         QString error;
         if (!RemoveEntry(PathOf(QDir(path).filePath(file)), error))
-            return FlowError(QStringLiteral("Delete failed"),
-                             QStringLiteral("Could not delete the saved state:\n%1").arg(error));
+            return FlowError(UiText("Delete failed"),
+                             UiText("Could not delete the saved state:\n%1").arg(error));
     }
     return {};
 }

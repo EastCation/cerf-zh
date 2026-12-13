@@ -7,6 +7,7 @@
 #include "manager_operations.h"
 #include "self_upgrade.h"
 #include "text_compare.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/core/log.h>
@@ -21,14 +22,14 @@ namespace {
 
 QString RepoErrorsStatus(size_t count) {
     if (count == 0) return QString();
-    if (count == 1) return QStringLiteral("1 bundle repository unavailable");
-    return QStringLiteral("%1 bundle repositories unavailable").arg(count);
+    if (count == 1) return UiText("1 bundle repository unavailable");
+    return UiText("%1 bundle repositories unavailable").arg(count);
 }
 
 }
 
 QString BundleCatalog::LoadingLabel() const {
-    return QStringLiteral("Fetching bundle catalog…");
+    return UiText("Fetching bundle catalog…");
 }
 
 const RemoteBundle* BundleCatalog::Find(const QString& repo_url, const QString& name) const {
@@ -58,8 +59,8 @@ void BundleCatalog::OnReady() {
 
 bool BundleCatalog::RefuseWhileLoading() {
     if (!loading_) return false;
-    emit message(QStringLiteral("Catalog is loading"),
-                 QStringLiteral("Wait until the bundle catalog is loaded, then try again."));
+    emit message(UiText("Catalog is loading"),
+                 UiText("Wait until the bundle catalog is loaded, then try again."));
     return true;
 }
 
@@ -101,7 +102,7 @@ void BundleCatalog::FetchRepo(const std::shared_ptr<Fetch>& fetch, size_t index)
              [this, fetch, index, url, manifest_url](const QByteArray& body, const QString& error) {
                  RepoResult& result = fetch->repos[index];
                  if (!error.isEmpty())
-                     result.error = QStringLiteral("failed to download remote manifest: %1").arg(error);
+                     result.error = UiText("failed to download remote manifest: %1").arg(error);
                  else
                      result.ok = ParseRemoteManifest(body, url, manifest_url, result.manifest, result.mismatch,
                                                      result.error);
@@ -134,16 +135,16 @@ void BundleCatalog::Apply(const Fetch& fetch) {
         if (!result.mismatch) continue;
         const int remote = result.mismatch->remote_version;
         if (result.mismatch->remote_is_newer)
-            emit message(QStringLiteral("A newer CERF build is required"),
-                         QStringLiteral("The bundle catalog uses a newer format (manifest version %1) than this build "
+            emit message(UiText("A newer CERF build is required"),
+                         UiText("The bundle catalog uses a newer format (manifest version %1) than this build "
                                         "understands (%2).\n\nDownload a newer CERF build:\n%3\n\nYour installed "
                                         "devices remain available to launch.")
                              .arg(remote)
                              .arg(kSupportedManifestVersion)
                              .arg(QString::fromUtf8(ManualDownloadUrl())));
         else
-            emit message(QStringLiteral("Remote manifest outdated"),
-                         QStringLiteral("The server's catalog (manifest version %1) is older than this build expects "
+            emit message(UiText("Remote manifest outdated"),
+                         UiText("The server's catalog (manifest version %1) is older than this build expects "
                                         "(%2). Usually temporary - try later.")
                              .arg(remote)
                              .arg(kSupportedManifestVersion));
@@ -181,9 +182,9 @@ void BundleCatalog::Apply(const Fetch& fetch) {
     if (fetch.report_all_failed && all_failed) {
         QStringList parts;
         for (const RepoError& error : repo_errors_)
-            parts.append(QStringLiteral("Repository %1 failed to load\n\n%2").arg(error.url, error.error));
+            parts.append(UiText("Repository %1 failed to load\n\n%2").arg(error.url, error.error));
         const QString text = parts.join(QStringLiteral("\n\n"));
-        emit message(QStringLiteral("Remote manifest unavailable"), text);
+        emit message(UiText("Remote manifest unavailable"), text);
     }
     const QString errors_status = RepoErrorsStatus(repo_errors_.size());
     if (!errors_status.isEmpty()) emit status(errors_status);

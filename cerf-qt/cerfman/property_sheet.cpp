@@ -14,6 +14,7 @@
 #include "../guest_reset_text.h"
 #include "../qt_qml_value.h"
 #include "../shader_selection.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/board_database.h>
 #include <cerfcore/core/cerf_emulator.h>
@@ -113,16 +114,16 @@ QVariantMap PropertySheet::Problem() const {
         const QString reason =
             emu_.Get<DeviceFormRules>().Problem(BoardId(), files, subject_.device.Path());
         if (!reason.isEmpty())
-            return failure(sp::kBoard, QStringLiteral("Board Settings"), reason);
+            return failure(sp::kBoard, UiText("Board Settings"), reason);
     }
     if (GuestAdditionsOn()) {
         auto& options = emu_.Get<PropertyOptions>();
         if (!options.MountPointValid(JsonText(values_, pf::kMountPoint).trimmed()))
-            return failure(sp::kGuestAdditions, QStringLiteral("Invalid mount point"),
+            return failure(sp::kGuestAdditions, UiText("Invalid mount point"),
                            options.MountPointInvalidMessage());
         if (!ScreenFits())
-            return failure(sp::kGuestAdditions, QStringLiteral("Display resolution"),
-                           QStringLiteral("Guest Additions cannot hold this resolution at this "
+            return failure(sp::kGuestAdditions, UiText("Display resolution"),
+                           UiText("Guest Additions cannot hold this resolution at this "
                                           "color depth."));
     }
     return {};
@@ -161,7 +162,7 @@ bool PropertySheet::AllowUntrustedApps() const { return Flag(pf::kAllowUntrusted
 bool PropertySheet::DeveloperUnlock() const { return Flag(pf::kDeveloperUnlock); }
 
 QString PropertySheet::Title() const {
-    return QStringLiteral("%1 - Properties").arg(subject_.display_name);
+    return UiText("%1 - Properties").arg(subject_.display_name);
 }
 
 QVariantMap PropertySheet::Values() const {
@@ -223,7 +224,7 @@ void PropertySheet::SetBoardConfig(const QString& param_id, const QVariant& valu
 QVariantList PropertySheet::ResetChoices() const {
     const auto choice = [](const char* value, const char* label) {
         return QVariantMap{{QStringLiteral("value"), QString::fromLatin1(value)},
-                           {QStringLiteral("label"), QString::fromLatin1(label)}};
+                           {QStringLiteral("label"), UiText(label)}};
     };
     return {choice(cerffrontend::kNoResetValue, "Do not reset"), choice(cerffrontend::kSoftResetValue, "Soft reset"),
             choice(cerffrontend::kHardResetValue, "Hard reset")};
@@ -245,12 +246,12 @@ QVariantList PropertySheet::Pages() const {
     const auto add = [&pages](const char* key, const QString& title) {
         pages.append(QVariantMap{{QStringLiteral("key"), QString::fromLatin1(key)}, {QStringLiteral("title"), title}});
     };
-    add(sp::kBoard, QStringLiteral("Board Settings"));
-    if (GuestAdditionsAvailable(board_id)) add(sp::kGuestAdditions, QStringLiteral("Guest Additions"));
-    if (catalog.ConfigurableScreen(board_id) && !GuestAdditionsOn()) add(sp::kDisplay, QStringLiteral("Display"));
-    add(sp::kShaders, QStringLiteral("RetroArch Shaders"));
-    if (catalog.Find(board_id)) add(sp::kCpuConfig, QStringLiteral("CPU Configuration"));
-    add(sp::kEmulator, QStringLiteral("Emulator Settings"));
+    add(sp::kBoard, UiText("Board Settings"));
+    if (GuestAdditionsAvailable(board_id)) add(sp::kGuestAdditions, UiText("Guest Additions"));
+    if (catalog.ConfigurableScreen(board_id) && !GuestAdditionsOn()) add(sp::kDisplay, UiText("Display"));
+    add(sp::kShaders, UiText("RetroArch Shaders"));
+    if (catalog.Find(board_id)) add(sp::kCpuConfig, UiText("CPU Configuration"));
+    add(sp::kEmulator, UiText("Emulator Settings"));
     return pages;
 }
 

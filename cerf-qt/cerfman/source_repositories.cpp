@@ -4,6 +4,7 @@
 #include "flow_reply.h"
 #include "http_client.h"
 #include "remote_manifest.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/core/log.h>
@@ -12,7 +13,7 @@
 
 REGISTER_SERVICE(SourceRepositories);
 
-QString SourceRepositories::Checking() const { return QStringLiteral("Checking…"); }
+QString SourceRepositories::Checking() const { return UiText("Checking…"); }
 
 QVariantList SourceRepositories::List() const {
     QVariantList out;
@@ -35,21 +36,21 @@ void SourceRepositories::Probe(const QString& url) {
                                        online = ParseRemoteManifest(body, url, manifest_url, manifest, mismatch,
                                                                     failure);
                                        if (mismatch)
-                                           failure = QStringLiteral("unsupported manifest version %1")
+                                           failure = UiText("unsupported manifest version %1")
                                                          .arg(mismatch->remote_version);
                                    }
                                    if (!online)
                                        LOG(Manager, "repository %s probe failed: %s\n", qUtf8Printable(url),
                                            qUtf8Printable(failure));
-                                   emit probed(url, online ? QStringLiteral("Online") : QStringLiteral("Dead"));
+                                   emit probed(url, online ? UiText("Online") : UiText("Dead"));
                                });
 }
 
 QVariantMap SourceRepositories::Check(const QString& url, const QStringList& existing) const {
     if (!url.startsWith(QLatin1String("http://")) && !url.startsWith(QLatin1String("https://")))
-        return FlowError(QStringLiteral("Invalid URL"), QStringLiteral("Enter a full http:// or https:// repository URL."));
+        return FlowError(UiText("Invalid URL"), UiText("Enter a full http:// or https:// repository URL."));
     if (existing.contains(url))
-        return FlowError(QStringLiteral("Already added"), QStringLiteral("That repository URL is already in the list."));
+        return FlowError(UiText("Already added"), UiText("That repository URL is already in the list."));
     return {};
 }
 

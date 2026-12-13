@@ -1,5 +1,6 @@
 #include "bar_widget_source.h"
 #include "socket_menu.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/host/machine_socket.h>
@@ -48,21 +49,22 @@ public:
     std::string Tooltip() const override {
         const auto inserted = socket_.Inserted();
         if (socket_.ObjectKind() == cerfcore::MachineObjectKind::kMediaSocket)
-            return Name() + ": " + (inserted ? inserted->name : std::string("Empty"));
-        if (!inserted) return Name() + " - empty";
+            return Name() + ": " + (inserted ? inserted->name : UiTextUtf8("Empty"));
+        if (!inserted) return Name() + " - " + UiTextUtf8("empty");
         return Name() + " - " + emu_.Get<SocketMenu>().Detail(*inserted);
     }
 
     std::vector<MenuItem> Menu() override {
-        const char* insert = "Insert card";
+        std::string insert = UiTextUtf8("Insert card");
         if (socket_.ObjectKind() == cerfcore::MachineObjectKind::kSerialPort ||
             socket_.ObjectKind() == cerfcore::MachineObjectKind::kUsbPort) {
-            insert = "Insert cable";
+            insert = UiTextUtf8("Insert cable");
         }
-        if (socket_.ObjectKind() == cerfcore::MachineObjectKind::kMediaSocket) insert = "Insert media";
+        if (socket_.ObjectKind() == cerfcore::MachineObjectKind::kMediaSocket)
+            insert = UiTextUtf8("Insert media");
         if (socket_.ObjectKind() == cerfcore::MachineObjectKind::kAudioJack ||
             socket_.ObjectKind() == cerfcore::MachineObjectKind::kDockConnector) {
-            insert = "Plug in";
+            insert = UiTextUtf8("Plug in");
         }
         return emu_.Get<SocketMenu>().Build(socket_, insert);
     }

@@ -5,6 +5,7 @@
 #include "host_haptics.h"
 #include "lock_gestures.h"
 #include "qt_emulator_window.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/core/device_config.h>
@@ -19,9 +20,9 @@ constexpr uint32_t kLockedHintMs = 1500;
 
 QString LockedText(ViewMode mode) {
     switch (mode) {
-        case ViewMode::FitScreen:   return QStringLiteral("Locked to fit the screen");
-        case ViewMode::FitSafeZone: return QStringLiteral("Locked to fit the safe zone");
-        default:                    return QStringLiteral("Locked to original scale");
+        case ViewMode::FitScreen:   return UiText("Locked to fit the screen");
+        case ViewMode::FitSafeZone: return UiText("Locked to fit the safe zone");
+        default:                    return UiText("Locked to original scale");
     }
 }
 

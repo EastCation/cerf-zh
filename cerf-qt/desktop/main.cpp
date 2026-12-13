@@ -9,6 +9,7 @@
 #include "../qt_back_gesture.h"
 #include "../qt_emulator_run.h"
 #include "../qt_message_log.h"
+#include "../ui_translation.h"
 #include "host_diagnostics.h"
 #include "host_timer_resolution.h"
 #include "qt_arguments.h"
@@ -64,6 +65,7 @@ int main(int argc, char* argv[]) {
     ApplyPlatformAppDefaults();
     QGuiApplication app(args.QtCount(), args.QtValues());
     args.KeepWhatQtLeft();
+    UiTranslation  translation;
     QtBackGesture  back_gesture(app);
     QtWindowErase  window_erase(app);
     if (mode == ProcessMode::kEmulator) return RunEmulator(args.Count(), args.Values());

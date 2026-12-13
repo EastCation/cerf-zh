@@ -5,6 +5,7 @@
 #include "filesystem_path.h"
 #include "local_manifest_store.h"
 #include "manager_operations.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 
@@ -23,7 +24,7 @@ QVariantMap DeviceClone::Start(const QString& name, bool personal, bool link, bo
     const QString shown  = emu_.Get<DeviceActions>().DisplayName(name);
     ReplicaOptions options(personal, link, rom, storage, saved_state);
     options.share_base   = target;
-    options.display_name = QStringLiteral("Copy of %1").arg(shown);
+    options.display_name = UiText("Copy of %1").arg(shown);
     const DeviceReplicaPlan plan = emu_.Get<DeviceReplica>().Plan(LocalManifestStore::DevicePath(name), options);
 
     std::optional<LocalBundleRecord> record;
@@ -34,10 +35,10 @@ QVariantMap DeviceClone::Start(const QString& name, bool personal, bool link, bo
     }
 
     emu_.Get<ManagerOperations>().Run(
-        QStringLiteral("Cloning %1…").arg(shown),
+        UiText("Cloning %1…").arg(shown),
         [this, plan, clone, target, record](const OperationProgress& progress, QString& error) {
             if (EntryExists(PathOf(target))) {
-                error = QStringLiteral("%1 already exists.").arg(QDir::toNativeSeparators(target));
+                error = UiText("%1 already exists.").arg(QDir::toNativeSeparators(target));
                 return OperationResult::kFailed;
             }
             if (!MakeDirectory(target, error)) return OperationResult::kFailed;
@@ -57,7 +58,7 @@ QVariantMap DeviceClone::Start(const QString& name, bool personal, bool link, bo
                 error += QLatin1Char('\n') + cleanup;
             return result;
         },
-        QStringLiteral("Cloned %1").arg(shown), [this, clone](OperationResult result) {
+        UiText("Cloned %1").arg(shown), [this, clone](OperationResult result) {
             if (result == OperationResult::kDone) emit cloned(clone);
         });
     return {};

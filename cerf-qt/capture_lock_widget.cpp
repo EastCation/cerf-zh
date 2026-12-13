@@ -1,6 +1,7 @@
 #include "bar_widgets.h"
 #include "host_key_binding.h"
 #include "input_capture.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/core/service.h>
@@ -17,14 +18,16 @@ class CaptureLockWidget final : public BarWidget {
 public:
     explicit CaptureLockWidget(cerfcore::CerfEmulator& emu) : emu_(emu) {}
 
-    std::string Name() const override { return "Input Capture"; }
+    std::string Name() const override { return UiTextUtf8("Input Capture"); }
     BarGroup    Group() const override { return BarGroup::InputCapture; }
 
     std::string Tooltip() const override {
         const std::string key = emu_.Get<HostKeyBinding>().Label();
         return emu_.Get<InputCapture>().IsCaptured()
-                   ? "Input captured - " + key + " (or click) to release"
-                   : "Input free - " + key + " (or click) to capture (Alt+Tab etc. -> guest)";
+                   ? UiText("Input captured - %1 (or click) to release").arg(QString::fromStdString(key)).toStdString()
+                   : UiText("Input free - %1 (or click) to capture (Alt+Tab etc. -> guest)")
+                         .arg(QString::fromStdString(key))
+                         .toStdString();
     }
 
     bool PrimaryClick() override {
@@ -34,8 +37,9 @@ public:
 
     std::vector<MenuItem> Menu() override {
         const std::string key = emu_.Get<HostKeyBinding>().Label();
-        return {MenuItem::Action(emu_.Get<InputCapture>().IsCaptured() ? "Release input capture\t" + key
-                                                                       : "Capture input\t" + key,
+        return {MenuItem::Action(emu_.Get<InputCapture>().IsCaptured()
+                                     ? UiTextUtf8("Release input capture") + "\t" + key
+                                     : UiTextUtf8("Capture input") + "\t" + key,
                                  [this] { emu_.Get<InputCapture>().Toggle(); })};
     }
 

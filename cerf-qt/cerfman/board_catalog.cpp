@@ -2,6 +2,7 @@
 
 #include "board_order_text.h"
 #include "text_compare.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/core/cpu_arch_name.h>
@@ -34,19 +35,19 @@ struct SupportClause {
 SupportClause RomClause(SupportLevel level) {
     switch (level) {
         case SupportLevel::BootableFull:
-        case SupportLevel::BootablePartial: return {QStringLiteral("ROM is bootable"), kToneGood};
-        case SupportLevel::UnknownPartial:  return {QStringLiteral("No ROM ever tested"), kToneCaution};
-        case SupportLevel::NoSupport:       return {QStringLiteral("Unbootable"), kToneBad};
+        case SupportLevel::BootablePartial: return {UiText("ROM is bootable"), kToneGood};
+        case SupportLevel::UnknownPartial:  return {UiText("No ROM ever tested"), kToneCaution};
+        case SupportLevel::NoSupport:       return {UiText("Unbootable"), kToneBad};
     }
     return {};
 }
 
 SupportClause HardwareClause(SupportLevel level) {
     switch (level) {
-        case SupportLevel::BootableFull:    return {QStringLiteral("Full hardware coverage"), kToneGood};
+        case SupportLevel::BootableFull:    return {UiText("Full hardware coverage"), kToneGood};
         case SupportLevel::BootablePartial:
-        case SupportLevel::UnknownPartial:  return {QStringLiteral("Only shared hardware support"), kToneCaution};
-        case SupportLevel::NoSupport:       return {QStringLiteral("No hardware support"), kToneBad};
+        case SupportLevel::UnknownPartial:  return {UiText("Only shared hardware support"), kToneCaution};
+        case SupportLevel::NoSupport:       return {UiText("No hardware support"), kToneBad};
     }
     return {};
 }
@@ -161,7 +162,7 @@ QString BoardCatalog::ArchName(const QString& board_id) const {
 QVariantList BoardCatalog::SupportClauses(const QString& board_id) const {
     if (board_id.isEmpty()) return {};
     const DbBoard* board = Find(board_id);
-    if (!board) return {ClauseRow({QStringLiteral("CERF does not know this board."), kToneBad})};
+    if (!board) return {ClauseRow({UiText("CERF does not know this board."), kToneBad})};
     return LevelClauses(board->support_level);
 }
 

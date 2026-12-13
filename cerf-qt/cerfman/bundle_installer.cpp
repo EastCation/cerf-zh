@@ -8,6 +8,7 @@
 #include "local_manifest_store.h"
 #include "path_containment.h"
 #include "zip_extract.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 
@@ -58,7 +59,7 @@ private:
 
 OperationResult KeepForRecovery(QTemporaryDir& temp, const QString& failure, QString& error) {
     temp.setAutoRemove(false);
-    error += QStringLiteral("\nThe previous files could not be put back: %1\nThey are in %2")
+    error += UiText("\nThe previous files could not be put back: %1\nThey are in %2")
                  .arg(failure, QDir::toNativeSeparators(temp.path()));
     return OperationResult::kFailed;
 }
@@ -75,7 +76,7 @@ OperationResult BundleInstaller::DownloadExtract(const QString& url, const QStri
     const DownloadRequest request{url, archive, label, size, sha256, emu_.Get<HttpClient>().UserAgent()};
     const OperationResult result = DownloadVerified(request, progress, error);
     if (result != OperationResult::kDone) return result;
-    progress.Report(QStringLiteral("Extracting %1…").arg(label), 0, std::nullopt);
+    progress.Report(UiText("Extracting %1…").arg(label), 0, std::nullopt);
     if (!SafeExtract(archive, extract, error)) return OperationResult::kFailed;
     prepared = PreparedBundleRoot(extract);
     return OperationResult::kDone;
@@ -94,7 +95,7 @@ bool BundleInstaller::KeptStorageEntries(const QString& name, const QString& tar
     }
     for (const QString& entry : kept) {
         if (EntryExists(PathOf(QDir(prepared).filePath(entry)))) {
-            error = QStringLiteral("%1: the bundle carries %2, which holds the device's storage").arg(name, entry);
+            error = UiText("%1: the bundle carries %2, which holds the device's storage").arg(name, entry);
             return false;
         }
     }
@@ -118,7 +119,7 @@ OperationResult BundleInstaller::RunInstall(const RemoteBundle& bundle, std::opt
     if (!MakeDirectory(devices, error)) return OperationResult::kFailed;
     QTemporaryDir temp(QDir(devices).filePath(QStringLiteral(".sync_XXXXXX")));
     if (!temp.isValid()) {
-        error = QStringLiteral("cannot create a temporary folder in %1 (%2)")
+        error = UiText("cannot create a temporary folder in %1 (%2)")
                     .arg(QDir::toNativeSeparators(devices), temp.errorString());
         return OperationResult::kFailed;
     }
@@ -204,7 +205,7 @@ bool BundleInstaller::RecordPackage(const QString& name, const RemotePackage& pa
 
 QString BundleInstaller::PackageTargetProblem(const QString& name) {
     if (QFileInfo(LocalManifestStore::DevicePath(name)).isDir()) return QString();
-    return QStringLiteral("%1 is not installed; install the device first.").arg(name);
+    return UiText("%1 is not installed; install the device first.").arg(name);
 }
 
 OperationResult BundleInstaller::RunInstallPackage(const QString& name, const RemotePackage& package,
@@ -213,11 +214,11 @@ OperationResult BundleInstaller::RunInstallPackage(const QString& name, const Re
     if (!target) return OperationResult::kFailed;
     error = PackageTargetProblem(name);
     if (!error.isEmpty()) return OperationResult::kFailed;
-    const QString label = QStringLiteral("%1: %2").arg(name, package.name);
+    const QString label = UiText("%1: %2").arg(name, package.name);
     const QString devices = LocalManifestStore::DevicesDir();
     QTemporaryDir temp(QDir(devices).filePath(QStringLiteral(".pkg_XXXXXX")));
     if (!temp.isValid()) {
-        error = QStringLiteral("cannot create a temporary folder in %1 (%2)")
+        error = UiText("cannot create a temporary folder in %1 (%2)")
                     .arg(QDir::toNativeSeparators(devices), temp.errorString());
         return OperationResult::kFailed;
     }
@@ -230,7 +231,7 @@ OperationResult BundleInstaller::RunInstallPackage(const QString& name, const Re
     if (!package.is_directory) {
         source = QDir(prepared).filePath(package.key);
         if (!QFileInfo(source).isFile()) {
-            error = QStringLiteral("%1: archive does not contain %2").arg(label, package.key);
+            error = UiText("%1: archive does not contain %2").arg(label, package.key);
             return OperationResult::kFailed;
         }
     }

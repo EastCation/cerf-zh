@@ -3,6 +3,7 @@
 #include "board_catalog.h"
 #include "byte_size_text.h"
 #include "text_compare.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/core/device_meta_label.h>
@@ -54,7 +55,7 @@ QString DeviceTexts::OsLabel(const DeviceBundle& device) const {
     if (!ce.isEmpty()) paren.append(ce);
     if (!language.isEmpty()) paren.append(language);
     if (meta.os_year) paren.append(QString::number(meta.os_year));
-    const QString base = !name.isEmpty() ? name : paren.isEmpty() ? QString() : QStringLiteral("Unknown OS");
+    const QString base = !name.isEmpty() ? name : paren.isEmpty() ? QString() : UiText("Unknown OS");
     return paren.isEmpty() ? base : QStringLiteral("%1 (%2)").arg(base, paren.join(QStringLiteral(", ")));
 }
 

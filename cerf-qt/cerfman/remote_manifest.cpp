@@ -4,6 +4,7 @@
 #include "bundle_name.h"
 #include "bundle_repositories.h"
 #include "package_identity.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/config_json.h>
 #include <cerfcore/core/device_config_keys.h>
@@ -116,10 +117,10 @@ QString CacheBustedUrl(const QUrl& url) {
 }
 
 QString PackageCategoryLabel(const QString& category) {
-    if (category == QLatin1String("pdbs")) return QStringLiteral("PDBs");
-    if (category == QLatin1String(cerfcore::config_key::kCompactFlashCards)) return QStringLiteral("Compact Flash Cards");
-    if (category == QLatin1String(cerfcore::config_key::kSdCards)) return QStringLiteral("SD Cards");
-    if (category == QLatin1String(cerfcore::config_key::kUsbDisks)) return QStringLiteral("USB Disks");
+    if (category == QLatin1String("pdbs")) return UiText("PDBs");
+    if (category == QLatin1String(cerfcore::config_key::kCompactFlashCards)) return UiText("Compact Flash Cards");
+    if (category == QLatin1String(cerfcore::config_key::kSdCards)) return UiText("SD Cards");
+    if (category == QLatin1String(cerfcore::config_key::kUsbDisks)) return UiText("USB Disks");
     return category;
 }
 

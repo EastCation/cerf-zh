@@ -42,8 +42,8 @@ signals:
 
 private:
     struct ChannelText {
-        const char* label;
-        const char* hint;
+        std::string label;
+        std::string hint;
     };
 
     ChannelText TextOf(const QString& channel) const;

@@ -2,6 +2,7 @@
 
 #include "frontend_window.h"
 #include "hud_controls.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/core/log.h>
@@ -32,8 +33,8 @@ void ViewRotation::Reapply() {
 }
 
 MenuItem ViewRotation::MenuRow() {
-    return MenuItem::Row("Rotate", {MenuItem::IconAction("Rotate left", "rotate_left", [this] { Rotate(-1); }),
-                                    MenuItem::IconAction("Rotate right", "rotate_right", [this] { Rotate(1); })});
+    return MenuItem::Row(UiTextUtf8("Rotate"), {MenuItem::IconAction(UiTextUtf8("Rotate left"), "rotate_left", [this] { Rotate(-1); }),
+                                    MenuItem::IconAction(UiTextUtf8("Rotate right"), "rotate_right", [this] { Rotate(1); })});
 }
 
 }

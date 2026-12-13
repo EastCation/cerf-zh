@@ -9,6 +9,7 @@
 #include "local_manifest_store.h"
 #include "manager_operations.h"
 #include "zip_extract.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 
@@ -29,11 +30,11 @@ bool ValidConfig(const QString& root, const QString& name, bool required, QStrin
     QFile file(QDir(root).filePath(name));
     if (!file.exists()) {
         if (!required) return true;
-        error = QStringLiteral("The archive does not contain %1.").arg(name);
+        error = UiText("The archive does not contain %1.").arg(name);
         return false;
     }
     if (!file.open(QIODevice::ReadOnly)) {
-        error = QStringLiteral("%1: %2").arg(name, file.errorString());
+        error = UiText("%1: %2").arg(name, file.errorString());
         return false;
     }
     return ParseJsonObject(file.readAll(), name, error).has_value();
@@ -45,7 +46,7 @@ OperationResult ImportArchive(const QString& source, const QString& label, const
     if (!MakeDirectory(devices, error)) return OperationResult::kFailed;
     QTemporaryDir staging(QDir(devices).filePath(QStringLiteral(".import_XXXXXX")));
     if (!staging.isValid()) {
-        error = QStringLiteral("cannot create a temporary folder in %1 (%2)")
+        error = UiText("cannot create a temporary folder in %1 (%2)")
                     .arg(QDir::toNativeSeparators(devices), staging.errorString());
         return OperationResult::kFailed;
     }
@@ -57,7 +58,7 @@ OperationResult ImportArchive(const QString& source, const QString& label, const
     QString       problem;
     if (!ValidConfig(root, DeviceDirectory::BaseConfigName(), true, problem) ||
         !ValidConfig(root, DeviceDirectory::UserConfigName(), false, problem)) {
-        error = QStringLiteral("%1 is not an exported device.\n\n%2").arg(label, problem);
+        error = UiText("%1 is not an exported device.\n\n%2").arg(label, problem);
         return OperationResult::kFailed;
     }
     name = LocalManifestStore::UnusedDeviceName(base);
@@ -75,11 +76,11 @@ void DeviceImport::Start(const QUrl& archive) {
     const QString base  = safe.isEmpty() ? QString::fromLatin1(kFallbackName) : safe;
     auto          name  = std::make_shared<QString>();
     emu_.Get<ManagerOperations>().Run(
-        QStringLiteral("Importing %1…").arg(label),
+        UiText("Importing %1…").arg(label),
         [source, label, base, name](const OperationProgress& progress, QString& error) {
             return ImportArchive(source, label, base, *name, progress, error);
         },
-        QStringLiteral("Imported %1").arg(label), [this, name](OperationResult result) {
+        UiText("Imported %1").arg(label), [this, name](OperationResult result) {
             if (result == OperationResult::kDone) emit imported(*name, MissingRepository(*name));
         });
 }

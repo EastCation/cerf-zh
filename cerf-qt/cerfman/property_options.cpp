@@ -5,6 +5,7 @@
 #include "whole_number.h"
 
 #include "../dpi_scale.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/board_database.h>
 #include <cerfcore/core/cerf_emulator.h>
@@ -92,7 +93,7 @@ QString DpiText(int dpi) { return QStringLiteral("%1 DPI").arg(dpi); }
 
 }
 
-QString PropertyOptions::CustomChoice() const { return QStringLiteral("Custom…"); }
+QString PropertyOptions::CustomChoice() const { return UiText("Custom…"); }
 
 QVariantList PropertyOptions::ResolutionChoices() const {
     QVariantList out{NullVariant()};
@@ -103,10 +104,10 @@ QVariantList PropertyOptions::ResolutionChoices() const {
 QString PropertyOptions::ResolutionLabel(const QVariant& width, const QVariant& height,
                                          const QSize& auto_size) const {
     if (!IsInteger(width) || !IsInteger(height))
-        return QStringLiteral("Auto - %1").arg(SizeText(auto_size.width(), auto_size.height()));
+        return UiText("Auto - %1").arg(SizeText(auto_size.width(), auto_size.height()));
     const int w    = width.toInt();
     const int h    = height.toInt();
-    QString   name = QStringLiteral("Custom");
+    QString   name = UiText("Custom");
     for (const Resolution& r : kResolutions)
         if (r.width == w && r.height == h) name = QString::fromLatin1(r.name);
     return QStringLiteral("%1 - %2").arg(name, SizeText(w, h));
@@ -125,7 +126,7 @@ QVariantList PropertyOptions::DpiChoices() const {
 }
 
 QString PropertyOptions::DpiLabel(const QVariant& dpi) const {
-    if (!IsInteger(dpi)) return QStringLiteral("Default");
+    if (!IsInteger(dpi)) return UiText("Default");
     const int    value   = dpi.toInt();
     const double percent = std::nearbyint(value * 100.0 / cerffrontend::kDefaultDpi);
     return QStringLiteral("%1% - %2").arg(QString::number(static_cast<int>(percent)), DpiText(value));
@@ -140,7 +141,7 @@ QVariantList PropertyOptions::FontSizeChoices() const {
 }
 
 QString PropertyOptions::FontSizeLabel(const QVariant& size) const {
-    return IsInteger(size) ? QString::number(size.toInt()) : QStringLiteral("Default");
+    return IsInteger(size) ? QString::number(size.toInt()) : UiText("Default");
 }
 
 QVariantList PropertyOptions::BppChoices() const {
@@ -151,24 +152,24 @@ QVariantList PropertyOptions::BppChoices() const {
 
 QString PropertyOptions::BppLabel(const QVariant& value, int auto_depth) const {
     if (IsInteger(value)) return BppText(value.toInt());
-    return auto_depth ? QStringLiteral("Auto - %1").arg(BppText(auto_depth)) : QStringLiteral("Auto");
+    return auto_depth ? UiText("Auto - %1").arg(BppText(auto_depth)) : UiText("Auto");
 }
 
 QString PropertyOptions::BppHelpText() const {
-    return QStringLiteral("Some values can break the guest. Keep the default value unless you have a reason to change "
-                          "it.\n\n"
-                          "• Auto - the depth that is known to work on this device.\n"
-                          "• 8bpp - for Windows CE 2.0.\n"
-                          "• 16bpp - works best for Windows CE 2.11 and 3.0.\n"
-                          "• 24bpp - works for every Windows CE version.\n"
-                          "• 32bpp - Windows CE 2.11 and later. It often breaks the rendering of guest apps.");
+    return UiText("Some values can break the guest. Keep the default value unless you have a reason to change "
+                  "it.\n\n"
+                  "• Auto - the depth that is known to work on this device.\n"
+                  "• 8bpp - for Windows CE 2.0.\n"
+                  "• 16bpp - works best for Windows CE 2.11 and 3.0.\n"
+                  "• 24bpp - works for every Windows CE version.\n"
+                  "• 32bpp - Windows CE 2.11 and later. It often breaks the rendering of guest apps.");
 }
 
 QVariantList PropertyOptions::CleartypeChoices() const { return {NullVariant(), true, false}; }
 
 QString PropertyOptions::CleartypeLabel(const QVariant& value) const {
-    if (value.typeId() != QMetaType::Bool) return QStringLiteral("Default");
-    return value.toBool() ? QStringLiteral("Enabled") : QStringLiteral("Disabled");
+    if (value.typeId() != QMetaType::Bool) return UiText("Default");
+    return value.toBool() ? UiText("Enabled") : UiText("Disabled");
 }
 
 QVariantList PropertyOptions::HudChoices() const {
@@ -178,12 +179,12 @@ QVariantList PropertyOptions::HudChoices() const {
 }
 
 QString PropertyOptions::HudLabel(const QVariant& value, const QString& board_id) const {
-    const QString none = QStringLiteral("None");
+    const QString none = UiText("None");
     auto&         huds = emu_.Get<cerfcore::HudDatabase>();
     if (value.isNull()) {
         const cerfcore::DbBoard* board = emu_.Get<cerfcore::BoardDatabase>().FindBoard(board_id.toStdString());
         const cerfcore::DbHud*   hud   = board ? huds.AutoFor(board->id, board->family_id) : nullptr;
-        return QStringLiteral("Auto - %1").arg(hud ? Utf8(hud->name) : none);
+        return UiText("Auto - %1").arg(hud ? Utf8(hud->name) : none);
     }
     if (value.toString() == QLatin1String(cerfcore::config_key::kHudNone)) return none;
     const cerfcore::DbHud* hud = huds.Find(value.toString().toStdString());
@@ -197,9 +198,9 @@ QVariantList PropertyOptions::ScalePresetIndexes() const {
 }
 
 QString PropertyOptions::ScalePresetLabel(int index) const {
-    if (index < 0) return QStringLiteral("Custom");
+    if (index < 0) return UiText("Custom");
     const ScalePreset& p = kScalePresets[size_t(index)];
-    return QStringLiteral("%1 / %2").arg(QString::fromLatin1(p.name), DpiText(p.setting.dpi));
+    return QStringLiteral("%1 / %2").arg(UiText(p.name), DpiText(p.setting.dpi));
 }
 
 ScaleSetting PropertyOptions::ScalePresetAt(int index) const { return kScalePresets[size_t(index)].setting; }
@@ -248,7 +249,7 @@ int PropertyOptions::ConfigIntegerMaximum() const { return std::numeric_limits<i
 QString PropertyOptions::MountPointInvalidMessage() const {
     QStringList invalid;
     for (char c : std::string_view(cerfcore::kShareFolderMountNameInvalidChars)) invalid.append(QChar::fromLatin1(c));
-    return QStringLiteral("A mount point name can have up to %1 characters. It cannot contain "
+    return UiText("A mount point name can have up to %1 characters. It cannot contain "
                           "control characters or any of %2")
         .arg(qulonglong(cerfcore::kShareFolderMountNameMaxWchars))
         .arg(invalid.join(QLatin1Char(' ')));

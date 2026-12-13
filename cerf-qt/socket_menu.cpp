@@ -1,6 +1,7 @@
 #include "socket_menu.h"
 
 #include "link_opener.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/host/user_alert.h>
@@ -29,11 +30,15 @@ bool ListsHostPorts(const cerfcore::InsertableType& type) {
 
 std::string LinkDetail(const std::string& name, const cerfcore::SerialLinkFacts& link) {
     switch (link.kind) {
-        case cerfcore::SerialLinkKind::kHostPort:       return name + " -> host " + link.host_port;
-        case cerfcore::SerialLinkKind::kTcpListen:      return name + " - listening on " + link.host_port;
+        case cerfcore::SerialLinkKind::kHostPort:
+            return name + " -> " + UiTextUtf8("host") + " " + link.host_port;
+        case cerfcore::SerialLinkKind::kTcpListen:
+            return name + " - " + UiTextUtf8("listening on") + " " + link.host_port;
         case cerfcore::SerialLinkKind::kTcpConnect:     return name + " -> " + link.host_port;
-        case cerfcore::SerialLinkKind::kPipe:           return name + " - pipe " + link.host_port;
-        case cerfcore::SerialLinkKind::kPseudoTerminal: return name + " - terminal " + link.host_port;
+        case cerfcore::SerialLinkKind::kPipe:
+            return name + " - " + UiTextUtf8("pipe") + " " + link.host_port;
+        case cerfcore::SerialLinkKind::kPseudoTerminal:
+            return name + " - " + UiTextUtf8("terminal") + " " + link.host_port;
     }
     return name;
 }
@@ -42,19 +47,19 @@ std::string LinkDetail(const std::string& name, const cerfcore::SerialLinkFacts&
 
 std::string SocketMenu::CommandLabel(const cerfcore::MachineSocket& socket, const cerfcore::InsertCommand& command,
                                      const cerfcore::InsertArgument* argument) const {
-    if (command.id == "insert") return argument ? argument->name : "Insert";
-    if (command.id == "tcp_listen") return "TCP server...";
-    if (command.id == "tcp_connect") return "TCP client...";
-    if (command.id == "pipe") return "Pipe...";
-    if (command.id == "pty") return "Pseudo-terminal";
+    if (command.id == "insert") return argument ? argument->name : UiTextUtf8("Insert");
+    if (command.id == "tcp_listen") return UiTextUtf8("TCP server...");
+    if (command.id == "tcp_connect") return UiTextUtf8("TCP client...");
+    if (command.id == "pipe") return UiTextUtf8("Pipe...");
+    if (command.id == "pty") return UiTextUtf8("Pseudo-terminal");
     if (command.id == "insert_bundled") {
         if (socket.ObjectKind() == cerfcore::MachineObjectKind::kMediaSocket) return argument->name;
-        return "Insert - " + argument->name;
+        return UiTextUtf8("Insert") + " - " + argument->name;
     }
-    if (command.id == "choose_image") return "Choose image...";
-    if (command.id == "choose_default_image") return "Choose default image (CF.IMG)";
-    if (command.id == "generate_fat16") return "Generate FAT16 into CF.IMG and choose it...";
-    if (command.id == "generate_fat32") return "Generate FAT32 into CF.IMG and choose it...";
+    if (command.id == "choose_image") return UiTextUtf8("Choose image...");
+    if (command.id == "choose_default_image") return UiTextUtf8("Choose default image (CF.IMG)");
+    if (command.id == "generate_fat16") return UiTextUtf8("Generate FAT16 into CF.IMG and choose it...");
+    if (command.id == "generate_fat32") return UiTextUtf8("Generate FAT32 into CF.IMG and choose it...");
     return command.id;
 }
 
@@ -87,14 +92,14 @@ std::vector<MenuItem> SocketMenu::Commands(cerfcore::MachineSocket& socket, cons
 
 void SocketMenu::AppendHints(const cerfcore::InsertableType& type, std::vector<MenuItem>& items) {
     std::vector<MenuItem> hints;
-    if (type.id == "hpvga") hints.push_back(MenuItem::Info("Only HP devices include the driver"));
+    if (type.id == "hpvga") hints.push_back(MenuItem::Info(UiTextUtf8("Only HP devices include the driver")));
     if (IsForward(type.id)) {
-        if (!ListsHostPorts(type)) hints.push_back(MenuItem::Info("   (no host serial ports found)"));
-        hints.push_back(MenuItem::Action("Connecting to ActiveSync tutorial",
+        if (!ListsHostPorts(type)) hints.push_back(MenuItem::Info(UiTextUtf8("   (no host serial ports found)")));
+        hints.push_back(MenuItem::Action(UiTextUtf8("Connecting to ActiveSync tutorial"),
                                          [this] { emu_.Get<LinkOpener>().Open(kActiveSyncUrl); }));
     }
     if (IsModem(type.id))
-        hints.push_back(MenuItem::Action("Getting online tutorial",
+        hints.push_back(MenuItem::Action(UiTextUtf8("Getting online tutorial"),
                                          [this] { emu_.Get<LinkOpener>().Open(kGettingOnlineUrl); }));
     if (hints.empty()) return;
     if (!items.empty()) items.push_back(MenuItem{});
@@ -127,7 +132,7 @@ std::vector<MenuItem> SocketMenu::Entries(cerfcore::MachineSocket& socket) {
     return out;
 }
 
-std::vector<MenuItem> SocketMenu::Build(cerfcore::MachineSocket& socket, const char* insert_label) {
+std::vector<MenuItem> SocketMenu::Build(cerfcore::MachineSocket& socket, const std::string& insert_label) {
     const std::optional<cerfcore::InsertedItem> inserted = socket.Inserted();
     std::vector<MenuItem>                       out;
     if (!inserted) {
@@ -135,8 +140,8 @@ std::vector<MenuItem> SocketMenu::Build(cerfcore::MachineSocket& socket, const c
         return out;
     }
     out.push_back(MenuItem::Info(inserted->name));
-    out.push_back(MenuItem::Action("Eject", [&socket] { socket.Eject(); }));
-    out.push_back(MenuItem::Submenu("Eject and insert", Entries(socket)));
+    out.push_back(MenuItem::Action(UiTextUtf8("Eject"), [&socket] { socket.Eject(); }));
+    out.push_back(MenuItem::Submenu(UiTextUtf8("Eject and insert"), Entries(socket)));
     if (const auto* net = std::get_if<cerfcore::NetworkCardFacts>(&inserted->facts)) {
         char mac[32];
         std::snprintf(mac, sizeof(mac), "MAC  %02X:%02X:%02X:%02X:%02X:%02X", net->mac[0], net->mac[1], net->mac[2],
@@ -149,7 +154,7 @@ std::vector<MenuItem> SocketMenu::Build(cerfcore::MachineSocket& socket, const c
 
 std::string SocketMenu::Detail(const cerfcore::InsertedItem& item) const {
     if (const auto* storage = std::get_if<cerfcore::StorageCardFacts>(&item.facts)) {
-        if (storage->capacity_bytes == 0) return item.name + " - image not found";
+        if (storage->capacity_bytes == 0) return item.name + " - " + UiTextUtf8("image not found");
         return item.name + " - " + std::to_string(storage->capacity_bytes >> 20) + " MB";
     }
     if (const auto* net = std::get_if<cerfcore::NetworkCardFacts>(&item.facts)) {
@@ -161,7 +166,7 @@ std::string SocketMenu::Detail(const cerfcore::InsertedItem& item) const {
     if (const auto* serial = std::get_if<cerfcore::SerialLinkFacts>(&item.facts))
         return LinkDetail(item.name, *serial);
     if (const auto* usbip = std::get_if<cerfcore::UsbIpLinkFacts>(&item.facts))
-        return item.name + " - listening on " + usbip->address;
+        return item.name + " - " + UiTextUtf8("listening on") + " " + usbip->address;
     return item.name;
 }
 

@@ -2,6 +2,7 @@
 
 #include "nested_event_loops.h"
 #include "qt_emulator_window.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 
@@ -15,8 +16,8 @@ REGISTER_SERVICE(YesNoPrompt);
 
 PromptAnswer YesNoPrompt::Ask(const std::string& title, const std::string& message, YesNoLevel level,
                               YesNoEnter enter, const std::function<void(QObject*)>& opened) {
-    const QString yes = QStringLiteral("Yes");
-    const QString no  = QStringLiteral("No");
+    const QString yes = UiText("Yes");
+    const QString no  = UiText("No");
     QVariantMap   properties{{QStringLiteral("title"), QString::fromStdString(title)},
                            {QStringLiteral("message"), QString::fromStdString(message)},
                            {QStringLiteral("buttons"), QVariantList{yes, no}},

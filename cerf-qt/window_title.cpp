@@ -5,6 +5,7 @@
 #include <cerfcore/core/device_config.h>
 #include <cerfcore/core/device_meta_label.h>
 #include "version.h"
+#include "ui_translation.h"
 
 #include <vector>
 
@@ -27,7 +28,7 @@ std::string WindowTitle::Compose() const {
     const std::string os = cerfcore::OsDisplayLabel(meta);
     if (!os.empty())
         parts.push_back(os);
-    parts.push_back("CERF " CERF_VERSION_DISPLAY_STR);
+    parts.push_back(UiTextUtf8("CERF ") + CERF_VERSION_DISPLAY_STR);
 
     std::string title;
     for (size_t i = 0; i < parts.size(); ++i) {

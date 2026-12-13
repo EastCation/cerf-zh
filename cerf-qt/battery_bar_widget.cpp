@@ -1,9 +1,9 @@
 #include "bar_widget_source.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/host/battery.h>
 
-#include <cstdio>
 #include <memory>
 #include <string>
 
@@ -34,13 +34,11 @@ public:
     std::string Tooltip() const override {
         const int          charge = battery_.ChargePercent();
         const BatteryLevel level  = LevelOf(charge);
-        const char*        word   = level == BatteryLevel::kHigh  ? "High"
-                                    : level == BatteryLevel::kLow ? "Low"
-                                                                  : "Critical";
-        char text[96];
-        std::snprintf(text, sizeof(text), "Battery - %s, %d%% (%s)", battery_.OnBattery() ? "on battery" : "on AC",
-                      charge, word);
-        return text;
+        const std::string word = level == BatteryLevel::kHigh  ? UiTextUtf8("High")
+                                 : level == BatteryLevel::kLow ? UiTextUtf8("Low")
+                                                               : UiTextUtf8("Critical");
+        return UiTextUtf8("Battery") + " - " + word + ", " + std::to_string(charge) + "% (" +
+               (battery_.OnBattery() ? UiTextUtf8("on battery") : UiTextUtf8("on AC")) + ")";
     }
 
     std::vector<MenuItem> Menu() override {
@@ -52,11 +50,11 @@ public:
                                              [this, preset] { battery_.SetChargePercent(preset); }));
         std::vector<MenuItem> items;
         if (battery_.ExternalPowerLever()) {
-            items.push_back(MenuItem::Check("On battery power", on_battery,
+            items.push_back(MenuItem::Check(UiTextUtf8("On battery power"), on_battery,
                                             [this, on_battery] { battery_.SetOnBattery(!on_battery); }));
             items.push_back(MenuItem{});
         }
-        items.push_back(MenuItem::Submenu("Charge level", std::move(levels)));
+        items.push_back(MenuItem::Submenu(UiTextUtf8("Charge level"), std::move(levels)));
         return items;
     }
 

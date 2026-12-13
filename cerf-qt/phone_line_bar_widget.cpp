@@ -1,4 +1,5 @@
 #include "bar_widget_source.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/host/machine_phone_line.h>
@@ -19,7 +20,8 @@ public:
     BarIcon     Icon() const override { return ResourceIcon{line_.Plugged() ? "serial_modem" : "modem_disabled"}; }
 
     std::string Tooltip() const override {
-        return Name() + (line_.Plugged() ? " - phone line plugged in" : " - phone line unplugged");
+        return Name() + (line_.Plugged() ? UiTextUtf8(" - phone line plugged in")
+                                         : UiTextUtf8(" - phone line unplugged"));
     }
 
     bool PrimaryClick() override {
@@ -29,7 +31,7 @@ public:
 
     std::vector<MenuItem> Menu() override {
         const bool plugged = line_.Plugged();
-        return {MenuItem::Action(plugged ? "Unplug the phone line" : "Plug in the phone line",
+        return {MenuItem::Action(plugged ? UiTextUtf8("Unplug the phone line") : UiTextUtf8("Plug in the phone line"),
                                  [this, plugged] { line_.SetPlugged(!plugged); })};
     }
     bool MenuIsOneAction() const override { return true; }

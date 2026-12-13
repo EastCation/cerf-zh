@@ -2,6 +2,7 @@
 #include "customizations_editor.h"
 #include "guest_resize_policy.h"
 #include "task_manager_view.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/core/folder_share_config.h>
@@ -25,9 +26,9 @@ public:
     BarIcon     Icon() const override { return ResourceIcon{ResizeEnabled() ? "ga_autoresize" : "ga_autoresize_disabled"}; }
 
     std::string Tooltip() const override {
-        if (!ResizeAvailable()) return "Guest Additions - click for tools";
-        return ResizeEnabled() ? "Guest Additions - auto-resize ON (click to disable, right-click for tools)"
-                               : "Guest Additions - auto-resize OFF (click to enable, right-click for tools)";
+        if (!ResizeAvailable()) return UiTextUtf8("Guest Additions - click for tools");
+        return ResizeEnabled() ? UiTextUtf8("Guest Additions - auto-resize ON (click to disable, right-click for tools)")
+                               : UiTextUtf8("Guest Additions - auto-resize OFF (click to enable, right-click for tools)");
     }
 
     bool PrimaryClick() override {
@@ -38,18 +39,18 @@ public:
     }
 
     std::vector<MenuItem> Menu() override {
-        std::vector<MenuItem> items{MenuItem::Info("CERF Guest Additions"), MenuItem{}};
+        std::vector<MenuItem> items{MenuItem::Info(UiTextUtf8("CERF Guest Additions")), MenuItem{}};
         if (emu_.TryGet<TaskManagerView>()) {
-            MenuItem item = MenuItem::Action("Task manager…", [this] { emu_.Get<TaskManagerView>().Show(); });
+            MenuItem item = MenuItem::Action(UiTextUtf8("Task manager…"), [this] { emu_.Get<TaskManagerView>().Show(); });
             item.enabled  = emu_.Get<cerfcore::CerfVirtTaskManager>().Available();
             items.push_back(std::move(item));
         }
         if (emu_.TryGet<CustomizationsEditor>())
-            items.push_back(MenuItem::Action("Resolution / Customizations…",
+            items.push_back(MenuItem::Action(UiTextUtf8("Resolution / Customizations…"),
                                              [this] { emu_.Get<CustomizationsEditor>().Open(); }));
         if (ResizeAvailable()) {
             const bool on = ResizeEnabled();
-            items.push_back(MenuItem::Check("Resize guest to window", on,
+            items.push_back(MenuItem::Check(UiTextUtf8("Resize guest to window"), on,
                                             [this, on] { emu_.Get<GuestResizePolicy>().SetEnabled(!on); }));
         }
         if (items.back().label.empty()) items.pop_back();
@@ -82,14 +83,14 @@ public:
     BarIcon     Icon() const override { return SymbolBarIcon{"folder_fill", Folder().GuestReady() && Folder().Enabled()}; }
 
     std::string Tooltip() const override {
-        if (!Folder().GuestReady()) return Name() + ": waiting for the guest";
-        if (!Folder().Enabled()) return Name() + ": off - click to configure";
+        if (!Folder().GuestReady()) return Name() + ": " + UiTextUtf8("waiting for the guest");
+        if (!Folder().Enabled()) return Name() + ": " + UiTextUtf8("off - click to configure");
         return Name() + ": " + cerfcore::host_platform::HostLocationName(Folder().HostRoot());
     }
 
     std::vector<MenuItem> Menu() override {
         if (emu_.TryGet<CustomizationsEditor>() == nullptr) return {};
-        MenuItem item = MenuItem::Action("Configure shared folder…", [this] { emu_.Get<CustomizationsEditor>().Open(); });
+        MenuItem item = MenuItem::Action(UiTextUtf8("Configure shared folder…"), [this] { emu_.Get<CustomizationsEditor>().Open(); });
         item.enabled  = Folder().GuestReady();
         return {std::move(item)};
     }

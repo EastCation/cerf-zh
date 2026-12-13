@@ -2,6 +2,7 @@
 #include "frontend_window.h"
 #include "qt_emulator_window.h"
 #include "qt_file_filters.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/core/service.h>
@@ -83,19 +84,19 @@ private:
     }
 
     std::vector<std::string> Pick(const cerfcore::MachineRequest& request, bool multiple) {
-        QString     title = multiple ? QStringLiteral("Choose files") : QStringLiteral("Choose file");
+        QString     title = multiple ? UiText("Choose files") : UiText("Choose file");
         QStringList filters;
-        if (request.id == "compact_flash_image") title = QStringLiteral("Choose CompactFlash image");
-        if (request.id == "media_image") title = QStringLiteral("Choose existing media image");
-        if (request.id == "sec_package") title = QStringLiteral("Choose SYNC 2 update package");
+        if (request.id == "compact_flash_image") title = UiText("Choose CompactFlash image");
+        if (request.id == "media_image") title = UiText("Choose existing media image");
+        if (request.id == "sec_package") title = UiText("Choose SYNC 2 update package");
         if (request.id == "compact_flash_documents")
-            title = QStringLiteral("Choose files to write into the CompactFlash image");
+            title = UiText("Choose files to write into the CompactFlash image");
         if (!request.extensions.empty()) {
             QStringList patterns;
             for (const std::string& ext : request.extensions) patterns << QStringLiteral("*.") + QString::fromStdString(ext);
-            QString kind = QStringLiteral("CF image");
-            if (request.id == "media_image") kind = QStringLiteral("Disk images");
-            if (request.id == "sec_package") kind = QStringLiteral("SYNC 2 update packages");
+            QString kind = UiText("CF image");
+            if (request.id == "media_image") kind = UiText("Disk images");
+            if (request.id == "sec_package") kind = UiText("SYNC 2 update packages");
             filters << NameFilter(kind, patterns);
         }
         filters << AllFilesNameFilter();
@@ -114,13 +115,13 @@ private:
 
     uint64_t AskSize(const cerfcore::MachineRequest& request) {
         const QString caption =
-            QStringLiteral("Card data size in MiB (minimum %1):").arg(static_cast<qulonglong>(request.minimum));
+            UiText("Card data size in MiB (minimum %1):").arg(static_cast<qulonglong>(request.minimum));
         const QVariantMap field{{QStringLiteral("label"), caption},
                                 {QStringLiteral("value"), static_cast<qulonglong>(request.recommended)},
                                 {QStringLiteral("unit"), QString()}};
         const QVariantList values =
             RunRequestDialog(request.serial, QStringLiteral("NumberPromptDialog"),
-                             QVariantMap{{QStringLiteral("title"), QStringLiteral("Generate CompactFlash image")},
+                             QVariantMap{{QStringLiteral("title"), UiText("Generate CompactFlash image")},
                                          {QStringLiteral("minimum"), static_cast<qulonglong>(request.minimum)},
                                          {QStringLiteral("maximum"), static_cast<qulonglong>(request.maximum)},
                                          {QStringLiteral("fields"), QVariantList{field}}})
@@ -129,20 +130,20 @@ private:
     }
 
     std::string AskText(const cerfcore::MachineRequest& request) {
-        QString title  = QStringLiteral("Serial port");
-        QString prompt = QStringLiteral("Value:");
+        QString title  = UiText("Serial port");
+        QString prompt = UiText("Value:");
         if (request.id == "serial_tcp_listen") {
-            title  = QStringLiteral("TCP server");
-            prompt = QStringLiteral("Listen for a client on this address and port:");
+            title  = UiText("TCP server");
+            prompt = UiText("Listen for a client on this address and port:");
         } else if (request.id == "serial_tcp_connect") {
-            title  = QStringLiteral("TCP client");
-            prompt = QStringLiteral("Connect to the server at this address and port:");
+            title  = UiText("TCP client");
+            prompt = UiText("Connect to the server at this address and port:");
         } else if (request.id == "usbip_tcp_listen") {
-            title  = QStringLiteral("USB/IP server");
-            prompt = QStringLiteral("Listen for a USB/IP client on this address and port:");
+            title  = UiText("USB/IP server");
+            prompt = UiText("Listen for a USB/IP client on this address and port:");
         } else if (request.id == "serial_pipe") {
-            title  = QStringLiteral("Pipe");
-            prompt = QStringLiteral("Pipe name or path:");
+            title  = UiText("Pipe");
+            prompt = UiText("Pipe name or path:");
         }
         const QVariant result =
             RunRequestDialog(request.serial, QStringLiteral("TextPromptDialog"),

@@ -1,6 +1,7 @@
 #include "calibration_warning_prompt.h"
 
 #include "qt_emulator_window.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/core/device_config.h>
@@ -55,12 +56,12 @@ public:
 private:
     static QVariantMap Texts() {
         QStringList paragraphs;
-        for (const char* p : kParagraphs) paragraphs.append(QString::fromUtf8(p));
-        return {{QStringLiteral("title"), QString::fromUtf8(kTitle)},
+        for (const char* p : kParagraphs) paragraphs.append(UiText(p));
+        return {{QStringLiteral("title"), UiText(kTitle)},
                 {QStringLiteral("paragraphs"), paragraphs},
-                {QStringLiteral("switchLabel"), QString::fromUtf8(kSwitchLabel)},
-                {QStringLiteral("changeLabel"), QString::fromUtf8(kChangeLabel)},
-                {QStringLiteral("closeLabel"), QString::fromUtf8(kCloseLabel)},
+                {QStringLiteral("switchLabel"), UiText(kSwitchLabel)},
+                {QStringLiteral("changeLabel"), UiText(kChangeLabel)},
+                {QStringLiteral("closeLabel"), UiText(kCloseLabel)},
                 {QStringLiteral("switchChoice"), QString::fromLatin1(kSwitchChoice)},
                 {QStringLiteral("resolutionChoice"), QString::fromLatin1(kResolutionChoice)}};
     }

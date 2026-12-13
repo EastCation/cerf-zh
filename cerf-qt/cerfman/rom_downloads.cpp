@@ -15,6 +15,7 @@
 
 #include <cerfcore/core/cerf_emulator.h>
 #include "../product_links.h"
+#include "ui_translation.h"
 
 #include <QMap>
 #include <QSet>
@@ -33,11 +34,11 @@ std::optional<int> PlaceOf(const DownloadPlaces& places, const DeviceBundle& dev
 
 QVariantMap RunningNotice(const QStringList& names) {
     if (names.size() == 1)
-        return FlowMessage(QStringLiteral("Device is running"),
-                           QStringLiteral("%1 was not updated because its ROM is running. Close it and try again.")
+        return FlowMessage(UiText("Device is running"),
+                           UiText("%1 was not updated because its ROM is running. Close it and try again.")
                                .arg(names.front()));
-    return FlowMessage(QStringLiteral("Devices are running"),
-                       QStringLiteral("These devices were not updated because their ROM is running:\n• %1")
+    return FlowMessage(UiText("Devices are running"),
+                       UiText("These devices were not updated because their ROM is running:\n• %1")
                            .arg(names.join(QStringLiteral("\n• "))));
 }
 
@@ -124,22 +125,22 @@ QVariantMap RomDownloads::Catalog(bool show_unsupported, const QString& query, b
 }
 
 QString RomDownloads::Summary(const QStringList& keys) const {
-    if (keys.isEmpty()) return QStringLiteral("Nothing selected");
+    if (keys.isEmpty()) return UiText("Nothing selected");
     const QSet<QString> wanted(keys.begin(), keys.end());
     qint64              total = 0;
     for (const DeviceBundle& device : Candidates())
         if (wanted.contains(device.key)) total += device.remote->archive_size.value_or(0);
     const QString size = FormatSize(total);
-    if (size.isEmpty()) return QStringLiteral("%1 selected").arg(keys.size());
-    return QStringLiteral("%1 selected · %2").arg(QString::number(keys.size()), size);
+    if (size.isEmpty()) return UiText("%1 selected").arg(keys.size());
+    return UiText("%1 selected · %2").arg(QString::number(keys.size()), size);
 }
 
-QString RomDownloads::ContactsTitle() const { return QStringLiteral("Contacts"); }
+QString RomDownloads::ContactsTitle() const { return UiText("Contacts"); }
 
 QString RomDownloads::ContactsText() const {
     const std::vector<BundleCatalog::AbuseContact> contacts = emu_.Get<BundleCatalog>().AbuseContacts();
     if (contacts.empty())
-        return QStringLiteral("The ROM bundle providers you added have provided the following emails to contact "
+        return UiText("The ROM bundle providers you added have provided the following emails to contact "
                               "them:\n\nNo bundle repositories are configured.");
     QStringList lines;
     bool        missing = false;
@@ -147,10 +148,10 @@ QString RomDownloads::ContactsText() const {
         lines.append(QStringLiteral("%1  %2").arg(url, email.value_or(QStringLiteral("-"))));
         missing = missing || !email;
     }
-    QString text = QStringLiteral("The ROM bundle providers you added have provided the following emails to contact "
+    QString text = UiText("The ROM bundle providers you added have provided the following emails to contact "
                                   "them:\n\n%1")
                        .arg(lines.join(QLatin1Char('\n')));
-    if (missing) text += QStringLiteral("\n\n- marks a repository that publishes no removal contact.");
+    if (missing) text += UiText("\n\n- marks a repository that publishes no removal contact.");
     return text;
 }
 
@@ -165,8 +166,8 @@ QVariantList RomDownloads::Thanks(const std::vector<const DeviceBundle*>& device
         out.append(QVariantMap{
             {QStringLiteral("credit"),
              source.is_community_member
-                 ? QStringLiteral("This ROM bundle was contributed by %1.").arg(source.name)
-                 : QStringLiteral("This ROM bundle was preserved and provided by %1.").arg(source.name)},
+                 ? UiText("This ROM bundle was contributed by %1.").arg(source.name)
+                 : UiText("This ROM bundle was preserved and provided by %1.").arg(source.name)},
             {QStringLiteral("website"), source.website},
             {QStringLiteral("donate"), source.donate}});
     }
@@ -191,9 +192,9 @@ QVariantMap RomDownloads::Plan(const QStringList& keys) const {
     }
     QVariantMap plan = ThanksPlan(targets);
     if (!skipped.isEmpty()) {
-        const QString message = QStringLiteral("These ROMs are installed or no longer offered:\n• %1")
+        const QString message = UiText("These ROMs are installed or no longer offered:\n• %1")
                                     .arg(skipped.join(QStringLiteral("\n• ")));
-        plan.insert(QStringLiteral("skipped"), FlowMessage(QStringLiteral("Not downloaded"), message));
+        plan.insert(QStringLiteral("skipped"), FlowMessage(UiText("Not downloaded"), message));
     }
     if (!targets.empty()) plan.insert(QStringLiteral("keys"), target_keys);
     return plan;
@@ -215,7 +216,7 @@ void RomDownloads::Start(const QStringList& keys) {
 
 QVariantMap RomDownloads::DevicePlan(const QString& name) const {
     const std::optional<DeviceBundle> device = emu_.Get<DeviceInventory>().Find(name);
-    if (!device) return FlowError(QStringLiteral("Update"), QStringLiteral("%1 was not found.").arg(name));
+    if (!device) return FlowError(QStringLiteral("Update"), UiText("%1 was not found.").arg(name));
     if (emu_.Get<DeviceActions>().Running(name)) return FlowError(RunningNotice({device->DeviceName()}));
     if (device->HasUpdate()) {
         QVariantMap plan = ThanksPlan({&*device});
@@ -223,7 +224,7 @@ QVariantMap RomDownloads::DevicePlan(const QString& name) const {
         return plan;
     }
     if (device->cerf_json_pending) return QVariantMap{{QStringLiteral("download"), false}};
-    return FlowError(QStringLiteral("Update"), QStringLiteral("%1 is up to date.").arg(device->DeviceName()));
+    return FlowError(QStringLiteral("Update"), UiText("%1 is up to date.").arg(device->DeviceName()));
 }
 
 void RomDownloads::UpdateDevice(const QString& name, bool download) {
@@ -231,32 +232,32 @@ void RomDownloads::UpdateDevice(const QString& name, bool download) {
     auto&              operations = emu_.Get<ManagerOperations>();
     auto&              installer  = emu_.Get<BundleInstaller>();
     if (download) {
-        operations.Run(QStringLiteral("Downloading %1…").arg(name), installer.Install(*device.remote, device.name),
-                       QStringLiteral("Downloaded %1").arg(name));
+        operations.Run(UiText("Downloading %1…").arg(name), installer.Install(*device.remote, device.name),
+                       UiText("Downloaded %1").arg(name));
         return;
     }
-    operations.Run(QStringLiteral("Updating %1 config…").arg(name),
+    operations.Run(UiText("Updating %1 config…").arg(name),
                    installer.RefreshCerfJson(name, *device.remote->cerf_json),
-                   QStringLiteral("Updated %1 config").arg(name));
+                   UiText("Updated %1 config").arg(name));
 }
 
 QVariantMap RomDownloads::PackagePlan(const QString& name, const QString& category, const QString& key) const {
     const std::optional<DeviceBundle> device = emu_.Get<DeviceInventory>().Find(name);
     if (!device)
-        return FlowError(QStringLiteral("Cannot download package"), QStringLiteral("%1 was not found.").arg(name));
+        return FlowError(UiText("Cannot download package"), UiText("%1 was not found.").arg(name));
     if (device->FindPackage(category, key) == nullptr)
-        return FlowError(QStringLiteral("Cannot download package"),
-                         QStringLiteral("%1 no longer offers this package.").arg(device->DeviceName()));
+        return FlowError(UiText("Cannot download package"),
+                         UiText("%1 no longer offers this package.").arg(device->DeviceName()));
     const QString problem = BundleInstaller::PackageTargetProblem(name);
-    if (!problem.isEmpty()) return FlowError(QStringLiteral("Cannot download package"), problem);
+    if (!problem.isEmpty()) return FlowError(UiText("Cannot download package"), problem);
     return ThanksPlan({&*device});
 }
 
 void RomDownloads::InstallPackage(const QString& name, const QString& category, const QString& key) {
     const RemotePackage package = emu_.Get<DeviceInventory>().FindPackage(name, category, key)->remote;
-    emu_.Get<ManagerOperations>().Run(QStringLiteral("Downloading %1…").arg(package.name),
+    emu_.Get<ManagerOperations>().Run(UiText("Downloading %1…").arg(package.name),
                                       emu_.Get<BundleInstaller>().InstallPackage(name, package),
-                                      QStringLiteral("Installed %1 for %2").arg(package.name, name));
+                                      UiText("Installed %1 for %2").arg(package.name, name));
 }
 
 void RomDownloads::DeletePackage(const QString& name, const QString& category, const QString& key) {
@@ -287,8 +288,8 @@ QVariantMap RomDownloads::UpdateAllPlan() const {
     QVariantMap           out;
     if (!selection.running.isEmpty()) out.insert(QStringLiteral("skipped"), RunningNotice(selection.running));
     out.insert(QStringLiteral("nothing"), selection.items.empty());
-    out.insert(QStringLiteral("upToDate"), FlowMessage(QStringLiteral("Update all"),
-                                                       QStringLiteral("All installed bundles and packages are up to date.")));
+    out.insert(QStringLiteral("upToDate"), FlowMessage(UiText("Update all"),
+                                                       UiText("All installed bundles and packages are up to date.")));
     return out;
 }
 
@@ -306,12 +307,12 @@ void RomDownloads::UpdateAll() {
             break;
         case UpdateItem::Kind::kPackage: {
             const RemotePackage& package = device.packages[item.package].remote;
-            steps.push_back({QStringLiteral("%1: %2").arg(device.name, package.name),
+            steps.push_back({UiText("%1: %2").arg(device.name, package.name),
                              installer.InstallPackage(device.name, package)});
             break;
         }
         case UpdateItem::Kind::kConfig:
-            steps.push_back({QStringLiteral("%1 config").arg(device.name),
+            steps.push_back({UiText("%1 config").arg(device.name),
                              installer.RefreshCerfJson(device.name, *device.remote->cerf_json)});
             break;
         }

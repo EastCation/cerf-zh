@@ -3,6 +3,7 @@
 #include "html_link.h"
 #include "qt_emulator_window.h"
 #include "shutdown_execution.h"
+#include "ui_translation.h"
 #include "yes_no_prompt.h"
 
 #include <cerfcore/core/cerf_emulator.h>
@@ -95,27 +96,27 @@ QVariantMap QtShutdownDialog::Texts(ShutdownTrigger trigger) {
     shown_actions_           = prompt.Actions();
     for (ShutdownAction action : shown_actions_) {
         if (action == ShutdownAction::Exit) exit_action = static_cast<int>(actions.size());
-        actions.append(QString::fromUtf8(prompt.ActionLabel(action)));
-        descriptions.append(QString::fromUtf8(prompt.ActionDescription(action)));
+        actions.append(QString::fromStdString(prompt.ActionLabel(action)));
+        descriptions.append(QString::fromStdString(prompt.ActionDescription(action)));
     }
     return QVariantMap{
-        {QStringLiteral("title"), QString::fromUtf8(prompt.Title())},
-        {QStringLiteral("heading"), QString::fromUtf8(prompt.Heading())},
+        {QStringLiteral("title"), QString::fromStdString(prompt.Title())},
+        {QStringLiteral("heading"), QString::fromStdString(prompt.Heading())},
         {QStringLiteral("countsDown"), prompt.CountsDown(trigger)},
         {QStringLiteral("countdownMs"), static_cast<int>(ShutdownPrompt::kCountdownMs)},
-        {QStringLiteral("intro"), QString::fromUtf8(prompt.Intro(trigger))},
+        {QStringLiteral("intro"), QString::fromStdString(prompt.Intro(trigger))},
         {QStringLiteral("actions"), actions},
         {QStringLiteral("exitAction"), exit_action},
         {QStringLiteral("descriptions"), descriptions},
-        {QStringLiteral("okLabel"), QStringLiteral("OK")},
-        {QStringLiteral("cancelLabel"), QString::fromUtf8(prompt.CancelLabel(trigger))},
-        {QStringLiteral("saveTitle"), QString::fromUtf8(prompt.SaveTitle())},
+        {QStringLiteral("okLabel"), UiText("OK")},
+        {QStringLiteral("cancelLabel"), QString::fromStdString(prompt.CancelLabel(trigger))},
+        {QStringLiteral("saveTitle"), QString::fromStdString(prompt.SaveTitle())},
         {QStringLiteral("saveDescription"),
-         QStringLiteral("%1, %2").arg(QString::fromStdString(prompt.SaveDetail()),
-                                      HtmlLink(QString::fromUtf8(prompt.SaveLinkUrl()),
-                                               QString::fromUtf8(prompt.SaveLinkText())))},
+         UiText("%1, %2").arg(QString::fromStdString(prompt.SaveDetail()),
+                              HtmlLink(QString::fromUtf8(prompt.SaveLinkUrl()),
+                                       QString::fromStdString(prompt.SaveLinkText())))},
         {QStringLiteral("saveDefault"), prompt.SaveByDefault()},
-        {QStringLiteral("rememberLabel"), QString::fromUtf8(prompt.RememberLabel())}};
+        {QStringLiteral("rememberLabel"), QString::fromStdString(prompt.RememberLabel())}};
 }
 
 QtShutdownDialog::OptionalAction QtShutdownDialog::Choice(const QVariant& result) {

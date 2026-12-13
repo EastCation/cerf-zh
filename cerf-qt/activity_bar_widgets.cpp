@@ -1,4 +1,5 @@
 #include "bar_widget_source.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/host/machine_object.h>
@@ -39,7 +40,7 @@ protected:
         switch (object.ObjectKind()) {
             case cerfcore::MachineObjectKind::kAudio:
                 return std::make_unique<ActivityBarWidget>(object, BarGroup::Indicator, "speaker",
-                                                           "Audio - TX: sound output, RX: microphone");
+                                                           UiTextUtf8("Audio - TX: sound output, RX: microphone"));
             default:
                 return nullptr;
         }

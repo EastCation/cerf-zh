@@ -80,6 +80,13 @@ qt_add_qml_module(cerf-qt
 qt_add_resources(cerf-qt "cerfqt_controls_conf"
     PREFIX "/"
     FILES qtquickcontrols2.conf)
+set(cerfqt_i18n_dir "${CMAKE_CURRENT_SOURCE_DIR}/i18n")
+file(GLOB cerfqt_translations CONFIGURE_DEPENDS "${cerfqt_i18n_dir}/*.json")
+file(GLOB cerfqt_compiled_translations CONFIGURE_DEPENDS "${cerfqt_i18n_dir}/*.qm")
+qt_add_resources(cerf-qt "cerfqt_i18n"
+    PREFIX "/i18n"
+    BASE "${cerfqt_i18n_dir}"
+    FILES ${cerfqt_translations} ${cerfqt_compiled_translations})
 
 set(cerfqt_resource_paths "${CERF_RESOURCE_PATHS_HEADER}")
 cerf_read_string_define(cerfqt_symbol_icons_prefix "${cerfqt_resource_paths}" CERF_SYMBOL_ICONS_PREFIX)

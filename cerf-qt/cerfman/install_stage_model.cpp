@@ -16,6 +16,7 @@
 #include <cerfcore/host/user_alert.h>
 #include <cerfcore/platform/host_process.h>
 #include "../product_links.h"
+#include "ui_translation.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -29,7 +30,7 @@ REGISTER_SERVICE(InstallStageModel);
 namespace {
 
 QString StillRunningText(uint32_t pid) {
-    return QStringLiteral("the previous CERF process (pid %1) is still running after %2 s; its files cannot be "
+    return UiText("the previous CERF process (pid %1) is still running after %2 s; its files cannot be "
                           "replaced")
         .arg(pid)
         .arg(kWaitForPidTimeoutMs / 1000);
@@ -60,7 +61,7 @@ std::optional<int> InstallStageModel::RunPostUpgrade(const InstallOptions& optio
     QString failure;
     if (!RemoveEntry(PathOf(StagingDirectory(InstallRoot())), failure))
         Fail(options.FailedTitle(),
-             QStringLiteral("CERF was installed, but its staging folder could not be removed:\n%1\n\nDelete it by hand.")
+             UiText("CERF was installed, but its staging folder could not be removed:\n%1\n\nDelete it by hand.")
                  .arg(failure));
     if (!options.launch_after) return 0;
     return std::nullopt;
@@ -79,15 +80,15 @@ void InstallStageModel::Work() {
     QString consequence;
     switch (progress) {
         case InstallProgress::kNothingChanged:
-            consequence = QStringLiteral("Your installation is untouched.");
+            consequence = UiText("Your installation is untouched.");
             break;
         case InstallProgress::kCopying:
-            consequence = QStringLiteral("Your installation of CERF may now be corrupted: some files were replaced "
+            consequence = UiText("Your installation of CERF may now be corrupted: some files were replaced "
                                          "and some were not. Re-download CERF from %1")
                               .arg(QString::fromUtf8(cerffrontend::kDownloadUrl.text));
             break;
         case InstallProgress::kCopied:
-            consequence = QStringLiteral("The new files of CERF are installed. Start CERF again.");
+            consequence = UiText("The new files of CERF are installed. Start CERF again.");
             break;
     }
     PostFailure(options_.FailedTitle(), error, consequence);
@@ -105,11 +106,11 @@ bool InstallStageModel::Install(QString& error, InstallProgress& progress) {
         std::vector<uint32_t> pids;
         if (!ProcessesRunningFrom(install_dir, pids, error)) return false;
         if (pids.empty()) break;
-        if (!AskRetry(QStringLiteral("The emulator is running"),
-                      QStringLiteral("%1 is running and its files cannot be replaced while it is.\n\nClose every "
+        if (!AskRetry(UiText("The emulator is running"),
+                      UiText("%1 is running and its files cannot be replaced while it is.\n\nClose every "
                                      "emulator window, then retry.")
                           .arg(product))) {
-            error = QStringLiteral("cancelled while %1 was running").arg(product);
+            error = UiText("cancelled while %1 was running").arg(product);
             return false;
         }
     }
@@ -127,7 +128,7 @@ bool InstallStageModel::Install(QString& error, InstallProgress& progress) {
     progress = InstallProgress::kCopied;
     FinalizeInstall(install_dir, entries_before, frontend, options_, gate);
 
-    PostLog(QStringLiteral("Starting the installed %1").arg(QString::fromUtf8(cerffrontend::kProductName)));
+    PostLog(UiText("Starting the installed %1").arg(QString::fromUtf8(cerffrontend::kProductName)));
     QStringList args{QString::fromLatin1(kPostUpgradeArg)};
     args.append(options_.CarriedArguments());
     return StartStage(frontend, install_dir, args, error);
@@ -142,23 +143,23 @@ bool InstallStageModel::WaitForPreviousProcess(const QString& install_dir, QStri
         QString image;
         return ProcessImagePath(pid, image) && PathBelow(root, image);
     };
-    PostLog(QStringLiteral("Waiting for the previous CERF process (pid %1)").arg(pid));
+    PostLog(UiText("Waiting for the previous CERF process (pid %1)").arg(pid));
     while (!WaitForProcessExit(pid, int(kWaitForPidTimeoutMs), error)) {
         if (!error.isEmpty()) return false;
         if (!runs_installation()) {
             error = StillRunningText(pid);
             return false;
         }
-        if (!AskEndProcess(QStringLiteral("%1 did not close").arg(product),
-                           QStringLiteral("The previous %1 (process %2) is still running, and its files cannot be "
+        if (!AskEndProcess(UiText("%1 did not close").arg(product),
+                           UiText("The previous %1 (process %2) is still running, and its files cannot be "
                                           "replaced while it runs.\n\nEnd that process and continue the upgrade?")
                                .arg(product)
                                .arg(pid))) {
-            error = QStringLiteral("cancelled while the previous CERF process (pid %1) was running").arg(pid);
+            error = UiText("cancelled while the previous CERF process (pid %1) was running").arg(pid);
             return false;
         }
         if (!runs_installation()) continue;
-        PostLog(QStringLiteral("Ending the previous CERF process (pid %1)").arg(pid));
+        PostLog(UiText("Ending the previous CERF process (pid %1)").arg(pid));
         if (!EndProcess(pid, error)) return false;
     }
     return true;

@@ -1,4 +1,5 @@
 #include "shader_runtime.h"
+#include "ui_translation.h"
 
 #include <QQuickWindow>
 #include <QRgb>
@@ -8,15 +9,15 @@
 
 namespace {
 
-const char* ApiName(QSGRendererInterface::GraphicsApi api) {
+std::string ApiName(QSGRendererInterface::GraphicsApi api) {
     switch (api) {
         case QSGRendererInterface::Software:   return "software";
-        case QSGRendererInterface::OpenGL:     return "OpenGL";
-        case QSGRendererInterface::Direct3D11: return "Direct3D 11";
-        case QSGRendererInterface::Direct3D12: return "Direct3D 12";
-        case QSGRendererInterface::Vulkan:     return "Vulkan";
-        case QSGRendererInterface::Metal:      return "Metal";
-        default:                               return "unknown";
+        case QSGRendererInterface::OpenGL:     return UiTextUtf8("OpenGL");
+        case QSGRendererInterface::Direct3D11: return UiTextUtf8("Direct3D 11");
+        case QSGRendererInterface::Direct3D12: return UiTextUtf8("Direct3D 12");
+        case QSGRendererInterface::Vulkan:     return UiTextUtf8("Vulkan");
+        case QSGRendererInterface::Metal:      return UiTextUtf8("Metal");
+        default:                               return UiTextUtf8("unknown");
     }
 }
 
@@ -25,8 +26,8 @@ const char* ApiName(QSGRendererInterface::GraphicsApi api) {
 std::unique_ptr<ShaderRuntime> ShaderRuntime::Create(QQuickWindow* window, std::string& error) {
     std::unique_ptr<ShaderRuntime> runtime = ForWindow(window);
     if (!runtime) {
-        error = std::string("Shaders do not work with the ") + ApiName(window->rendererInterface()->graphicsApi()) +
-                " renderer.";
+        error = UiTextUtf8("Shaders do not work with the ") + ApiName(window->rendererInterface()->graphicsApi()) +
+                UiTextUtf8(" renderer.");
         return nullptr;
     }
     if (!runtime->Init(error)) return nullptr;

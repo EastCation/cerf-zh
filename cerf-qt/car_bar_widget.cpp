@@ -1,4 +1,5 @@
 #include "bar_widget_source.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/host/machine_object_tree.h>
@@ -28,7 +29,7 @@ public:
 
     std::string Tooltip() const override {
         cerfcore::MachineTemperatureSensor* sensor = Sensor();
-        return "SYNC 2 car controls" + (sensor ? "\n" + Label(*sensor) : std::string());
+        return UiTextUtf8("SYNC 2 car controls") + (sensor ? "\n" + Label(*sensor) : std::string());
     }
 
     std::vector<MenuItem> Menu() override {
@@ -39,15 +40,17 @@ public:
         for (std::size_t i = 0; i < std::size(kCelsius); ++i) {
             const int16_t half  = static_cast<int16_t>(kCelsius[i] * 2);
             const int     shown = imperial_ ? kFahrenheit[i] : kCelsius[i];
-            items.push_back(MenuItem::Radio(std::to_string(shown) + (imperial_ ? " °F" : " °C"),
+            items.push_back(MenuItem::Radio(std::to_string(shown) +
+                                                (imperial_ ? UiTextUtf8(" °F") : UiTextUtf8(" °C")),
                                             reading.reported && reading.half_celsius == half,
                                             [sensor, half] { sensor->SetReading({true, half}); }));
         }
-        items.push_back(MenuItem::Radio("No reading", reading.reported && !reading.half_celsius,
+        items.push_back(MenuItem::Radio(UiTextUtf8("No reading"), reading.reported && !reading.half_celsius,
                                         [sensor] { sensor->SetReading({true, std::nullopt}); }));
-        items.push_back(MenuItem::Radio("Stop reporting outside temperature", !reading.reported,
+        items.push_back(MenuItem::Radio(UiTextUtf8("Stop reporting outside temperature"), !reading.reported,
                                         [sensor] { sensor->SetReading({false, std::nullopt}); }));
-        items.push_back(MenuItem::Check("Show presets in °F", imperial_, [this] { imperial_ = !imperial_; }));
+        items.push_back(
+            MenuItem::Check(UiTextUtf8("Show presets in °F"), imperial_, [this] { imperial_ = !imperial_; }));
         return {MenuItem::Submenu(Label(*sensor), std::move(items))};
     }
 
@@ -60,8 +63,8 @@ private:
 
     std::string Label(const cerfcore::MachineTemperatureSensor& sensor) const {
         const cerfcore::TemperatureReading reading = sensor.Reading();
-        if (!reading.reported) return sensor.ObjectName() + ": Not reported";
-        if (!reading.half_celsius) return sensor.ObjectName() + ": No reading";
+        if (!reading.reported) return sensor.ObjectName() + ": " + UiTextUtf8("Not reported");
+        if (!reading.half_celsius) return sensor.ObjectName() + ": " + UiTextUtf8("No reading");
         char text[64];
         if (imperial_)
             std::snprintf(text, sizeof(text), ": %.1f °F", *reading.half_celsius * 0.9 + 32.0);

@@ -4,6 +4,7 @@
 #include "json_file.h"
 
 #include "../frontend_config.h"
+#include "ui_translation.h"
 
 #include <nlohmann/json.hpp>
 
@@ -40,9 +41,12 @@ bool SettingsModel::SaveStateOnCrash() const { return emu_.Get<FrontendConfig>()
 
 SettingsModel::ChannelText SettingsModel::TextOf(const QString& channel) const {
     const std::string value = channel.toStdString();
-    if (value == FrontendConfig::kUpdateChannelDisabled) return {"Disable updates", "No update notifications."};
-    if (value == FrontendConfig::kUpdateChannelStable) return {"Stable releases", "Offers each new release."};
-    return {"Unstable releases", "Offers experimental builds. They can damage your installation or devices."};
+    if (value == FrontendConfig::kUpdateChannelDisabled)
+        return {UiTextUtf8("Disable updates"), UiTextUtf8("No update notifications.")};
+    if (value == FrontendConfig::kUpdateChannelStable)
+        return {UiTextUtf8("Stable releases"), UiTextUtf8("Offers each new release.")};
+    return {UiTextUtf8("Unstable releases"),
+            UiTextUtf8("Offers experimental builds. They can damage your installation or devices.")};
 }
 
 QVariantList SettingsModel::ChannelValues() const {
@@ -51,9 +55,9 @@ QVariantList SettingsModel::ChannelValues() const {
     return out;
 }
 
-QString SettingsModel::ChannelLabel(const QString& channel) const { return QString::fromLatin1(TextOf(channel).label); }
+QString SettingsModel::ChannelLabel(const QString& channel) const { return QString::fromStdString(TextOf(channel).label); }
 
-QString SettingsModel::ChannelHint(const QString& channel) const { return QString::fromLatin1(TextOf(channel).hint); }
+QString SettingsModel::ChannelHint(const QString& channel) const { return QString::fromStdString(TextOf(channel).hint); }
 
 QVariantList SettingsModel::ScaleValues() const {
     QVariantList out;
@@ -62,9 +66,9 @@ QVariantList SettingsModel::ScaleValues() const {
 }
 
 QString SettingsModel::ScaleLabel(int value) const {
-    if (value == FrontendConfig::kDynamicScale) return QStringLiteral("Dynamic");
-    if (value == FrontendConfig::kOriginalScale) return QStringLiteral("Original view");
-    return QStringLiteral("Integer scale %1x").arg(value);
+    if (value == FrontendConfig::kDynamicScale) return UiText("Dynamic");
+    if (value == FrontendConfig::kOriginalScale) return UiText("Original view");
+    return UiText("Integer scale %1x").arg(value);
 }
 
 QString SettingsModel::Save(const QVariantList& host_key, const QString& channel, int scale,

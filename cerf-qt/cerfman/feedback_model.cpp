@@ -5,6 +5,7 @@
 
 #include "../link_target.h"
 #include "../product_links.h"
+#include "ui_translation.h"
 
 #include <QUrl>
 #include <QVariantMap>
@@ -27,7 +28,7 @@ struct Issue {
 }
 
 QString FeedbackModel::Header() const {
-    return QStringLiteral("The list of issues tracked by the developers. Be patient - some tickets "
+    return UiText("The list of issues tracked by the developers. Be patient - some tickets "
                           "might take some time until taken into the work.");
 }
 
@@ -35,7 +36,7 @@ QString FeedbackModel::CreateUrl() const { return QString::fromUtf8(cerffrontend
 
 bool FeedbackModel::Available() const { return !LinkTarget(CreateUrl()).isEmpty(); }
 
-QString FeedbackModel::LoadingText() const { return QStringLiteral("Loading issues…"); }
+QString FeedbackModel::LoadingText() const { return UiText("Loading issues…"); }
 
 void FeedbackModel::Load() {
     emu_.Get<HttpClient>().Get(
@@ -43,7 +44,7 @@ void FeedbackModel::Load() {
         HttpClient::GitHubApiHeaders(), this,
         [this](const QByteArray& body, const QString& error) {
             if (!error.isEmpty()) {
-                emit loaded({}, QStringLiteral("Could not reach GitHub.\nGitHub issue API unreachable: %1").arg(error));
+                emit loaded({}, UiText("Could not reach GitHub.\nGitHub issue API unreachable: %1").arg(error));
                 return;
             }
             Parse(body);
@@ -54,12 +55,12 @@ void FeedbackModel::Parse(const QByteArray& body) {
     QString                   error;
     const std::optional<Json> payload = ParseJsonObject(body, QStringLiteral("GitHub issue API payload"), error);
     if (!payload) {
-        emit loaded({}, QStringLiteral("Could not reach GitHub.\n%1").arg(error));
+        emit loaded({}, UiText("Could not reach GitHub.\n%1").arg(error));
         return;
     }
     const auto items = payload->find("items");
     if (items == payload->end() || !items->is_array()) {
-        emit loaded({}, QStringLiteral("Could not reach GitHub.\nGitHub issue API returned no item list"));
+        emit loaded({}, UiText("Could not reach GitHub.\nGitHub issue API returned no item list"));
         return;
     }
     std::vector<Issue> issues;
@@ -71,7 +72,7 @@ void FeedbackModel::Parse(const QByteArray& body) {
         if (!number || !title || !url) continue;
         const int     id   = int(*number);
         const QString text = title->trimmed();
-        issues.push_back(Issue{id, text.isEmpty() ? QStringLiteral("Issue #%1").arg(id) : text, *url,
+        issues.push_back(Issue{id, text.isEmpty() ? UiText("Issue #%1").arg(id) : text, *url,
                                int(JsonInteger(ValueOrNull(item, "reactions"), "total_count").value_or(0)),
                                int(JsonInteger(item, "comments").value_or(0))});
     }
@@ -85,5 +86,5 @@ void FeedbackModel::Parse(const QByteArray& body) {
         rows.append(QVariantMap{{QStringLiteral("label"), QStringLiteral("#%1  %2").arg(issue.number).arg(issue.title)},
                                 {QStringLiteral("url"), issue.url},
                                 {QStringLiteral("reactions"), issue.reactions}});
-    emit loaded(rows, rows.isEmpty() ? QStringLiteral("No open issues.") : QString());
+    emit loaded(rows, rows.isEmpty() ? UiText("No open issues.") : QString());
 }

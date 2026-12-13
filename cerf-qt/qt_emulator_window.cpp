@@ -26,6 +26,7 @@
 #include "tab_menu.h"
 #include "bar_widgets.h"
 #include "view_rotation.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/core/device_config.h>
@@ -305,8 +306,8 @@ std::vector<cerffrontend::MenuItem> QtEmulatorWindow::PointerMenu() {
     std::vector<MenuItem> items;
     if (!surface_->RelativePointer()) {
         const bool cursor = surface_->CursorMode();
-        items.push_back(MenuItem::Radio("Stylus", !cursor, [this] { surface_->SetCursorMode(false); }));
-        items.push_back(MenuItem::Radio("Cursor", cursor, [this] { surface_->SetCursorMode(true); }));
+        items.push_back(MenuItem::Radio(UiTextUtf8("Stylus"), !cursor, [this] { surface_->SetCursorMode(false); }));
+        items.push_back(MenuItem::Radio(UiTextUtf8("Cursor"), cursor, [this] { surface_->SetCursorMode(true); }));
     }
     if (auto* widget = emu_.Get<cerffrontend::BarWidgets>().ForObject(&emu_.Get<cerfcore::PointerRouter>())) {
         std::vector<cerffrontend::MenuItem> controls = widget->Menu();
@@ -322,27 +323,28 @@ std::vector<cerffrontend::MenuItem> QtEmulatorWindow::GearMenu() {
     auto&                 tabs = emu_.Get<cerffrontend::TabMenu>();
     std::vector<MenuItem> items;
     items.push_back(MenuItem::Row(
-        "Device", {MenuItem::IconAction("Return to my devices", "home", [this] { ReturnToManager(); }),
-                   MenuItem::IconAction("Save screenshot", "photo_camera", [this] { SaveScreenshot(); }),
-                   MenuItem::IconAction("Power off/reset", "power_settings_new", [this] { CloseRequested(); })}));
+        UiTextUtf8("Device"),
+        {MenuItem::IconAction(UiTextUtf8("Return to my devices"), "home", [this] { ReturnToManager(); }),
+         MenuItem::IconAction(UiTextUtf8("Save screenshot"), "photo_camera", [this] { SaveScreenshot(); }),
+         MenuItem::IconAction(UiTextUtf8("Power off/reset"), "power_settings_new", [this] { CloseRequested(); })}));
     if (emu_.Get<cerfcore::AutoCalibration>().CanPress())
-        items.push_back(MenuItem::Action("Calibrate screen", [this] {
+        items.push_back(MenuItem::Action(UiTextUtf8("Calibrate screen"), [this] {
             emu_.Get<cerfcore::AutoCalibration>().Request(cerfcore::CalibrationRequest{});
         }));
     items.push_back(MenuItem{});
     items.push_back(tabs.Item(Tab::Hw));
     items.push_back(tabs.Item(Tab::Framebuffer));
     items.push_back(MenuItem{});
-    items.push_back(MenuItem::Radio("Fit the screen", view == ViewMode::FitScreen,
+    items.push_back(MenuItem::Radio(UiTextUtf8("Fit the screen"), view == ViewMode::FitScreen,
                                     [this] { surface_->SetViewMode(ViewMode::FitScreen); }));
-    items.push_back(MenuItem::Radio("Fit the safe zone", view == ViewMode::FitSafeZone,
+    items.push_back(MenuItem::Radio(UiTextUtf8("Fit the safe zone"), view == ViewMode::FitSafeZone,
                                     [this] { surface_->SetViewMode(ViewMode::FitSafeZone); }));
-    items.push_back(MenuItem::Radio("Original scale", view == ViewMode::OriginalScale,
+    items.push_back(MenuItem::Radio(UiTextUtf8("Original scale"), view == ViewMode::OriginalScale,
                                     [this] { surface_->SetViewMode(ViewMode::OriginalScale); }));
     auto& lock_gestures = emu_.Get<cerffrontend::LockGestures>();
-    items.push_back(MenuItem::Check(cerffrontend::LockGestures::kLabel, lock_gestures.Enabled(),
+    items.push_back(MenuItem::Check(UiTextUtf8(cerffrontend::LockGestures::kLabel), lock_gestures.Enabled(),
                                     [&lock_gestures] { lock_gestures.Toggle(); }));
-    items.push_back(MenuItem::Action("RetroArch Shaders…", [this] {
+    items.push_back(MenuItem::Action(UiTextUtf8("RetroArch Shaders…"), [this] {
         emu_.Get<cerffrontend::LivePropertySheet>().Open(sheet_page::kShaders, false);
     }));
     items.push_back(MenuItem{});
@@ -379,7 +381,7 @@ QObject* QtEmulatorWindow::CreateExternalDisplay() {
 
 void QtEmulatorWindow::SaveScreenshot() {
     emu_.Get<cerffrontend::Screenshots>().Save([this](bool saved) {
-        ShowHint(saved ? QStringLiteral("Screenshot saved to Pictures/CERF") : QStringLiteral("Screenshot not saved"),
+        ShowHint(saved ? UiText("Screenshot saved to Pictures/CERF") : UiText("Screenshot not saved"),
                  kScreenshotHintMs, cerffrontend::BalloonHint::kCanvasBottomGap);
     });
 }

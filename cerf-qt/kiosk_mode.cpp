@@ -4,6 +4,7 @@
 #include "frontend_window.h"
 #include "password_gated_actions.h"
 #include "process_sign_in.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/core/log.h>
@@ -23,8 +24,9 @@ bool KioskMode::Store(bool on) {
     std::string error;
     if (emu_.Get<EnterpriseConfig>().SetKiosk(on, error)) return true;
     LOG(Caution, "KioskMode: the kiosk setting was not saved: %s\n", error.c_str());
-    emu_.Get<cerfcore::UserAlert>().Post(cerfcore::AlertLevel::kError, "Kiosk mode - " CERF_PRODUCT_NAME,
-                                         "The kiosk mode setting was not saved.\n\n" + error, {});
+    emu_.Get<cerfcore::UserAlert>().Post(cerfcore::AlertLevel::kError,
+                                         UiTextUtf8("Kiosk mode - " CERF_PRODUCT_NAME),
+                                         UiTextUtf8("The kiosk mode setting was not saved.\n\n") + error, {});
     return false;
 }
 

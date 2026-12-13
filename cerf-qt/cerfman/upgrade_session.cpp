@@ -1,6 +1,7 @@
 #include "upgrade_session.h"
 
 #include "wait_for_pid.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/log.h>
 
@@ -19,7 +20,7 @@ bool UpgradeSession::StartStage(const QString& executable, const QString& folder
         QString::fromStdString(WaitForPidArgument(static_cast<uint32_t>(QCoreApplication::applicationPid())))};
     args.append(stage_args);
     if (QProcess::startDetached(executable, args, folder)) return true;
-    error = QStringLiteral("%1 could not be started.").arg(QDir::toNativeSeparators(executable));
+    error = UiText("%1 could not be started.").arg(QDir::toNativeSeparators(executable));
     return false;
 }
 

@@ -1,5 +1,6 @@
 #include "CerfStyle/touch_frontend.h"
 #include "bar_widget_source.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/host/keyboard_input.h>
@@ -42,7 +43,7 @@ public:
 
     std::string Tooltip() const override {
         const cerfcore::KeyboardInput* active = Router().Active();
-        return (active ? active->SourceName() : Name()) + " - click to configure input";
+        return (active ? active->SourceName() : Name()) + " - " + UiTextUtf8("click to configure input");
     }
 
     std::vector<MenuItem> Menu() override {
@@ -75,8 +76,9 @@ public:
     std::string Tooltip() const override {
         const cerfcore::PointerSource* active = Router().Active();
         std::string                    tip    = active ? active->SourceName() : Name();
-        if (Router().CanCycle()) return tip + " - click to switch input device";
-        if (Router().Sources().size() > 1 || !Features().empty()) return tip + " - click to configure";
+        if (Router().CanCycle()) return tip + " - " + UiTextUtf8("click to switch input device");
+        if (Router().Sources().size() > 1 || !Features().empty())
+            return tip + " - " + UiTextUtf8("click to configure");
         return tip;
     }
 
@@ -105,9 +107,9 @@ private:
     cerfcore::PointerRouter& Router() const { return emu_.Get<cerfcore::PointerRouter>(); }
 
     static std::string FeatureLabel(const cerfcore::MachinePointerFeature& feature) {
-        if (feature.ObjectId() == "alt_tap") return "Do Alt+Tap when you Right Click";
+        if (feature.ObjectId() == "alt_tap") return UiTextUtf8("Do Alt+Tap when you Right Click");
         if (feature.ObjectId() == "stylus_simulation")
-            return "Send movement only when mouse is clicked (stylus simulation)";
+            return UiTextUtf8("Send movement only when mouse is clicked (stylus simulation)");
         return feature.ObjectName();
     }
 

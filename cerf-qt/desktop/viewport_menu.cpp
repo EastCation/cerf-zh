@@ -2,6 +2,7 @@
 
 #include "../host_key_binding.h"
 #include "../integer_scales.h"
+#include "../ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 
@@ -21,7 +22,7 @@ void ViewportMenu::Append(std::vector<MenuItem>& items, ViewportMenuTarget& targ
     for (const int scale : kIntegerScales)
         if (n >= scale) integer_pick = scale;
 
-    auto mode_item = [&](const char* label, ViewportMode m) {
+    auto mode_item = [&](const std::string& label, ViewportMode m) {
         return MenuItem::Radio(label, mode == m, [t, m] {
             t->SetViewportMode(m);
             t->AfterModeChange(false);
@@ -35,19 +36,21 @@ void ViewportMenu::Append(std::vector<MenuItem>& items, ViewportMenuTarget& targ
                                });
     };
 
-    items.push_back(mode_item("Original view (x1)", ViewportMode::Original));
+    items.push_back(mode_item(UiTextUtf8("Original view (x1)"), ViewportMode::Original));
     std::vector<MenuItem> scales;
     for (const int scale : kIntegerScales) scales.push_back(integer_item(scale));
-    items.push_back(MenuItem::Submenu("Integer scale", std::move(scales)));
-    items.push_back(mode_item("Scale to window size", ViewportMode::Aspect));
-    items.push_back(mode_item("Stretch", ViewportMode::Stretch));
+    items.push_back(MenuItem::Submenu(UiTextUtf8("Integer scale"), std::move(scales)));
+    items.push_back(mode_item(UiTextUtf8("Scale to window size"), ViewportMode::Aspect));
+    items.push_back(mode_item(UiTextUtf8("Stretch"), ViewportMode::Stretch));
     items.push_back(MenuItem{});
-    if (open_shaders) items.push_back(MenuItem::Action("RetroArch Shaders…", std::move(open_shaders)));
-    items.push_back(MenuItem::Check("Full screen\t" + emu_.Get<HostKeyBinding>().LabelWith("F"), target.IsFullscreen(),
-                                    [t] { t->ToggleFullscreen(); }));
+    if (open_shaders)
+        items.push_back(MenuItem::Action(UiTextUtf8("RetroArch Shaders…"), std::move(open_shaders)));
+    items.push_back(MenuItem::Check(
+        UiTextUtf8("Full screen") + "\t" + emu_.Get<HostKeyBinding>().LabelWith("F"), target.IsFullscreen(),
+        [t] { t->ToggleFullscreen(); }));
     items.push_back(MenuItem{});
-    items.push_back(MenuItem::Action("Save screenshot", [t] { t->SaveScreenshot(); }));
-    items.push_back(MenuItem::Action("Copy screenshot", [t] { t->CopyScreenshot(); }));
+    items.push_back(MenuItem::Action(UiTextUtf8("Save screenshot"), [t] { t->SaveScreenshot(); }));
+    items.push_back(MenuItem::Action(UiTextUtf8("Copy screenshot"), [t] { t->CopyScreenshot(); }));
 }
 
 }

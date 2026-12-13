@@ -14,7 +14,7 @@ class SocketMenu : public cerfcore::Service {
 public:
     using cerfcore::Service::Service;
 
-    std::vector<MenuItem> Build(cerfcore::MachineSocket& socket, const char* insert_label);
+    std::vector<MenuItem> Build(cerfcore::MachineSocket& socket, const std::string& insert_label);
     std::string           Detail(const cerfcore::InsertedItem& item) const;
 
 private:

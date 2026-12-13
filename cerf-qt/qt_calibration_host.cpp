@@ -2,6 +2,7 @@
 #include "frontend_window.h"
 #include "guest_calibration_fallback.h"
 #include "qt_ui_thread_calls.h"
+#include "ui_translation.h"
 #include "yes_no_prompt.h"
 
 #include <cerfcore/core/cerf_emulator.h>
@@ -33,23 +34,23 @@ public:
     }
 
     cerfcore::CalibrationAnswer ApprovesCalibration() override {
-        return AskYes(CalibrationQuestion::kCalibrate, 0, 0, "Calibrate the screen for you?");
+        return AskYes(CalibrationQuestion::kCalibrate, 0, 0, UiTextUtf8("Calibrate the screen for you?"));
     }
 
     cerfcore::CalibrationAnswer ApprovesPanelResolution(uint32_t width, uint32_t height) override {
         return AskYes(CalibrationQuestion::kPanelResolution, width, height,
-                      "You need a stock resolution to pass the calibration screen. Switch and soft reset now?");
+                      UiTextUtf8("You need a stock resolution to pass the calibration screen. Switch and soft reset now?"));
     }
 
     void CalibrationFinished() override {
         emu_.Get<cerfcore::NotificationStack>().Post(cerfcore::NotificationKind::Success,
-                                                     "Calibration attempt finished", kFinishedCardTimeout);
+                                                      UiTextUtf8("Calibration attempt finished"), kFinishedCardTimeout);
     }
 
     void CalibrationFailed() override {
         emu_.Get<cerfcore::UserAlert>().Show(cerfcore::AlertLevel::kError, cerfcore::AlertPlacement::kOverWindow,
-                                             kTitle,
-                                             "Automatic calibration was unable to find the calibration data on screen");
+                                              UiTextUtf8(kTitle),
+                                              UiTextUtf8("Automatic calibration was unable to find the calibration data on screen"));
     }
 
     void GuestCalibrationUnhandled() override {
@@ -76,7 +77,7 @@ private:
                 remote = yes;
                 close();
             });
-            prompt = emu_.Get<YesNoPrompt>().Ask(kTitle, message, YesNoLevel::kPlain, YesNoEnter::kYes,
+            prompt = emu_.Get<YesNoPrompt>().Ask(UiTextUtf8(kTitle), message, YesNoLevel::kPlain, YesNoEnter::kYes,
                                                  [&dialog, &remote, &close](QObject* opened) {
                                                      dialog = opened;
                                                      if (remote) close();

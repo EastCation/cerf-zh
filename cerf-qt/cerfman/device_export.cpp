@@ -11,6 +11,7 @@
 #include "manager_operations.h"
 #include "picked_document.h"
 #include "zip_create.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/core/log.h>
@@ -46,7 +47,7 @@ OperationResult Pack(const DeviceReplicaPlan& plan, const QString& staging, cons
         return OperationResult::kFailed;
     for (const DeviceFileCopy::File& file : plan.files.Files())
         if (!zip.AddFile(file.name, file.source, error)) return OperationResult::kFailed;
-    return zip.Close(QStringLiteral("Packing %1…").arg(label), progress, error);
+    return zip.Close(UiText("Packing %1…").arg(label), progress, error);
 }
 
 OperationResult WriteArchive(const DeviceReplicaPlan& plan, const QString& staging, const QString& destination,
@@ -80,12 +81,12 @@ QVariantMap DeviceExport::Start(const QString& name, const QString& destination,
     const QString           shown   = emu_.Get<DeviceActions>().DisplayName(name);
     const bool              created = EmptyPickedDocument(destination);
     emu_.Get<ManagerOperations>().Run(
-        QStringLiteral("Exporting %1…").arg(shown),
+        UiText("Exporting %1…").arg(shown),
         [plan, destination, label, created](const OperationProgress& progress, QString& error) {
             const QString devices = LocalManifestStore::DevicesDir();
             QTemporaryDir staging(QDir(devices).filePath(QStringLiteral(".export_XXXXXX")));
             if (!staging.isValid()) {
-                error = QStringLiteral("cannot create a temporary folder in %1 (%2)")
+                error = UiText("cannot create a temporary folder in %1 (%2)")
                             .arg(QDir::toNativeSeparators(devices), staging.errorString());
                 return OperationResult::kFailed;
             }
@@ -93,7 +94,7 @@ QVariantMap DeviceExport::Start(const QString& name, const QString& destination,
             if (result != OperationResult::kDone && created) DeletePickedDocument(destination);
             return result;
         },
-        QStringLiteral("Exported %1").arg(shown), [destination](OperationResult result) {
+        UiText("Exported %1").arg(shown), [destination](OperationResult result) {
             if (result == OperationResult::kDone && IsDocumentFileValue(destination) &&
                 !OfferFile(destination, QString::fromLatin1(kArchiveMime)))
                 LOG(Manager, "export: cannot open the share sheet for %s\n", qUtf8Printable(destination));

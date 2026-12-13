@@ -16,7 +16,7 @@ public:
 
     static constexpr int kMenuCount = 3;
 
-    const char*           Title(int index) const;
+    std::string           Title(int index) const;
     std::vector<MenuItem> Build(int index);
 
 private:

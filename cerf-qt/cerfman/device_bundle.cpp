@@ -2,6 +2,7 @@
 
 #include "package_identity.h"
 #include "sha256_text.h"
+#include "ui_translation.h"
 
 namespace {
 
@@ -30,11 +31,11 @@ bool DeviceBundle::HasAnyUpdate() const { return Updatable() || HasPackageUpdate
 QString DeviceBundle::DeviceName() const { return meta.DeviceNameOr(name); }
 
 QString DeviceBundle::StateLabel() const {
-    if (IsUserDevice()) return QStringLiteral("User device");
-    if (HasUpdate()) return QStringLiteral("Update available");
-    if (cerf_json_pending) return QStringLiteral("Device pending update");
-    if (IsInstalled()) return QStringLiteral("Installed");
-    return QStringLiteral("Available");
+    if (IsUserDevice()) return UiText("User device");
+    if (HasUpdate()) return UiText("Update available");
+    if (cerf_json_pending) return UiText("Device pending update");
+    if (IsInstalled()) return UiText("Installed");
+    return UiText("Available");
 }
 
 const PackageStatus* DeviceBundle::FindPackage(const QString& category, const QString& package_key) const {

@@ -3,6 +3,7 @@
 #include "enterprise_config.h"
 #include "kiosk_mode.h"
 #include "process_sign_in.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 
@@ -15,12 +16,12 @@ REGISTER_SERVICE(EnterpriseMenu);
 std::vector<MenuItem> EnterpriseMenu::Items() {
     if (!emu_.Get<EnterpriseConfig>().Enabled()) return {};
     auto&    kiosk = emu_.Get<KioskMode>();
-    MenuItem enter = MenuItem::Action("Enter kiosk mode", [this] { emu_.Get<KioskMode>().Enter(); });
+    MenuItem enter = MenuItem::Action(UiTextUtf8("Enter kiosk mode"), [this] { emu_.Get<KioskMode>().Enter(); });
     enter.enabled  = !kiosk.Active();
     std::vector<MenuItem> items;
     items.push_back(MenuItem{});
     items.push_back(std::move(enter));
-    items.push_back(MenuItem::Action("Log out", [] { ProcessSignIn::SignOut(); }));
+    items.push_back(MenuItem::Action(UiTextUtf8("Log out"), [] { ProcessSignIn::SignOut(); }));
     return items;
 }
 

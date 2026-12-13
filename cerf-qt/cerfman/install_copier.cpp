@@ -6,6 +6,7 @@
 #include "json_file.h"
 
 #include "../install_root_files.h"
+#include "ui_translation.h"
 
 #include <algorithm>
 #include <system_error>
@@ -49,7 +50,7 @@ bool InstallCopier::Step(const QString& title, const QString& what, const Instal
                          QString& error) const {
     QString failure;
     if (gate_.Attempt(title, what, action, failure)) return true;
-    error = QStringLiteral("%1: cancelled").arg(what);
+    error = UiText("%1: cancelled").arg(what);
     return false;
 }
 
@@ -90,7 +91,7 @@ bool InstallCopier::ListDroppedFiles(QString& error) {
     const std::optional<Json> installed =
         ReadJsonObjectIfPresent(PathText(to_ / cerffrontend::kInstalledFilesName), unreadable);
     if (!installed) {
-        gate_.Report(QStringLiteral("%1 No file of the earlier build is removed.").arg(unreadable));
+        gate_.Report(UiText("%1 No file of the earlier build is removed.").arg(unreadable));
         return true;
     }
     const std::optional<QStringList> before = InstalledFileList(*installed);
@@ -114,7 +115,7 @@ bool InstallCopier::CopyAll(const std::vector<fs::path>& relatives, CopyAction c
     for (const fs::path& relative : relatives) {
         const QString name = PathText(relative);
         gate_.Report(QStringLiteral("  %1").arg(name));
-        if (!Step(QStringLiteral("Copy failed"), QStringLiteral("Copying %1").arg(name),
+        if (!Step(UiText("Copy failed"), UiText("Copying %1").arg(name),
                   [&](QString& failure) {
                       return AdoptInstalledName(to_, relative, failure) &&
                              copy(from_ / relative, to_ / relative, failure);
@@ -127,26 +128,26 @@ bool InstallCopier::CopyAll(const std::vector<fs::path>& relatives, CopyAction c
 
 bool InstallCopier::RemoveDroppedFiles(QString& error) {
     for (const QString& relative : rejected_)
-        gate_.Report(QStringLiteral("Keeping %1: it is not a path inside the installation").arg(relative));
+        gate_.Report(UiText("Keeping %1: it is not a path inside the installation").arg(relative));
     for (const fs::path& entry : dropped_) {
         const QString        name    = PathText(entry);
         InstalledFileRemoval removal = InstalledFileRemoval::kSkipped;
-        if (!Step(QStringLiteral("Remove failed"), QStringLiteral("Removing %1").arg(name),
+        if (!Step(UiText("Remove failed"), UiText("Removing %1").arg(name),
                   [&](QString& failure) {
                       removal = RemoveInstalledFile(to_, entry, failure);
                       return removal != InstalledFileRemoval::kFailed;
                   },
                   error))
             return false;
-        if (removal == InstalledFileRemoval::kRemoved) gate_.Report(QStringLiteral("Removed %1").arg(name));
+        if (removal == InstalledFileRemoval::kRemoved) gate_.Report(UiText("Removed %1").arg(name));
     }
     return true;
 }
 
 bool InstallCopier::Apply(QString& error) {
-    gate_.Report(QStringLiteral("Installing into %1").arg(PathText(to_)));
+    gate_.Report(UiText("Installing into %1").arg(PathText(to_)));
     if (!RemoveDroppedFiles(error) || !CopyAll(bundles_, ReplaceBundle, error) || !CopyAll(payload_, CopyEntry, error))
         return false;
-    gate_.Report(QStringLiteral("Installation complete"));
+    gate_.Report(UiText("Installation complete"));
     return true;
 }
