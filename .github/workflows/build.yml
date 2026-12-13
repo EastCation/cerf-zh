@@ -2,7 +2,8 @@ name: build
 
 on:
   push:
-    branches: ["main", "release-*"]
+    branches: ["main", "release-*", "zh-cn"]
+  workflow_dispatch:
   pull_request:
     branches: ["main"]
 
@@ -95,7 +96,7 @@ jobs:
   publish:
     name: publish beta binaries
     needs: [build-windows, build-linux, build-linux-arm64, build-macos, build-android]
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/zh-cn') }}
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}-publish
       cancel-in-progress: true
@@ -127,14 +128,14 @@ jobs:
       - name: Fetch the Windows build
         uses: actions/download-artifact@v4
         with:
-          name: ${{ steps.version.outputs.artifact-win32-x86 }}
+          name: ${{ steps.version.outputs.artifact-windows-amd64 }}
           path: ci/win32
 
       - name: Publish the Windows build to the R2 beta channel
         run: |
-          name="${{ steps.version.outputs.artifact-win32-x86 }}"
+          name="${{ steps.version.outputs.artifact-windows-amd64 }}"
           python tools/pack_release.py "ci/dist/$name.zip" ci/win32
-          python tools/publish_r2_build.py --zip="ci/dist/$name.zip" --host-branch=win32-x86
+          python tools/publish_r2_build.py --zip="ci/dist/$name.zip" --host-branch=windows-amd64
 
       - name: Fetch the Linux build
         uses: actions/download-artifact@v4
@@ -186,7 +187,7 @@ jobs:
   announce:
     needs: [build-windows, build-linux, build-linux-arm64, build-macos, build-android, publish]
     if: >-
-      ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/zh-cn') &&
           !contains(github.event.head_commit.message, '[release cerf]') }}
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}-announce

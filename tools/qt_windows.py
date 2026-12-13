@@ -42,7 +42,18 @@ class QtBuildError(Exception):
 
 
 def prefix_dir(root: Path) -> Path:
-    return root / QT_DIR / "{}-win7-x86".format(QT_VERSION)
+    return root / QT_DIR / "{}-windows-x64".format(QT_VERSION)
+
+
+def available_prefix(root: Path, toolchain, heartbeat: Callable[[], None]) -> Path:
+    configured = os.environ.get("CERF_QT_PREFIX")
+    if configured:
+        prefix = Path(configured)
+        if (prefix / "lib" / "cmake" / "Qt6" / "Qt6Config.cmake").is_file():
+            say("Using Qt from {}".format(prefix))
+            return prefix
+        raise QtBuildError("CERF_QT_PREFIX does not contain a Qt6 development package: {}".format(prefix))
+    return ensure(root, toolchain, heartbeat)
 
 
 def _wanted_stamp() -> dict:
@@ -131,7 +142,7 @@ def _vcvars_environment(toolchain) -> Dict[str, str]:
         "vcvarsall.bat"
     if not vcvars.is_file():
         raise QtBuildError("{} not found".format(vcvars))
-    command = '"{}" x86 -vcvars_ver={} >nul && set'.format(vcvars, toolchain.tools_version)
+    command = '"{}" x64 -vcvars_ver={} >nul && set'.format(vcvars, toolchain.tools_version)
     listing = output_or_raise('cmd /u /s /c "' + command + '"', QtBuildError,
                               "vcvarsall.bat x86 -vcvars_ver={}".format(toolchain.tools_version), encoding=None)
     env = {}
@@ -180,7 +191,7 @@ def ensure(root: Path, toolchain, heartbeat: Callable[[], None]) -> Path:
     wanted = _wanted_stamp()
     if read_json_or_none(stamp) == wanted:
         return prefix
-    say("Building Qt {} for Windows 7 x86 into {}. The first build takes a long time.".format(
+    say("Building Qt {} for Windows x64 into {}. The first build takes a long time.".format(
         QT_VERSION, prefix))
     archives = _fetch_sources(root / QT_DIR / "downloads")
     work = root / QT_DIR / "work"

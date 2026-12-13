@@ -69,7 +69,7 @@ class _MsvcBuild(FrontendBuild):
         self.clear_for_rebuild(build_dir)
         wanted: Dict[str, str] = {
             "CMAKE_GENERATOR": generator,
-            "CMAKE_GENERATOR_PLATFORM": "Win32",
+            "CMAKE_GENERATOR_PLATFORM": "x64",
             "CMAKE_GENERATOR_TOOLSET": "{},version={}".format(tc.platform_toolset,
                                                               tc.tools_version),
             "CMAKE_GENERATOR_INSTANCE": tc.instance["installationPath"],
@@ -87,27 +87,21 @@ class _MsvcBuild(FrontendBuild):
                 print("[CMAKE] {} changed; configuring {} from scratch".format(
                     ", ".join(changed), build_dir), flush=True)
                 shutil.rmtree(build_dir)
-        self.configure(build_dir, [tc.cmake, "-S", self.root, "-B", build_dir, "-G", generator, "-A", "Win32",
+        self.configure(build_dir, [tc.cmake, "-S", self.root, "-B", build_dir, "-G", generator, "-A", "x64",
                                    "-T", wanted["CMAKE_GENERATOR_TOOLSET"],
                                    "-DCMAKE_GENERATOR_INSTANCE={}".format(wanted["CMAKE_GENERATOR_INSTANCE"]),
                                    "-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded"]
                        + self.cmake_options() + self._compiler_cache_globals(build_dir) + options)
 
     def _compiler_cache_globals(self, build_dir: Path) -> List[str]:
-        ccache = self.compiler_cache()
-        if ccache is None:
-            return ["-DCMAKE_VS_GLOBALS="]
-        tool_dir = build_dir / "ccache"
-        tool_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(ccache, str(tool_dir / "cl.exe"))
-        return ["-DCMAKE_VS_GLOBALS=CLToolExe=cl.exe;CLToolPath={};UseMultiToolTask=true".format(tool_dir)]
+        return ["-DCMAKE_VS_GLOBALS="]
 
 
 class WindowsBuild(_MsvcBuild):
     def build(self) -> bool:
         installed = self._vcpkg()
         try:
-            qt_prefix = qt_windows.ensure(self.root, self.toolchain, self.heartbeat)
+            qt_prefix = qt_windows.available_prefix(self.root, self.toolchain, self.heartbeat)
         except (qt_windows.QtBuildError, verified_download.DownloadError, OSError) as exc:
             raise BuildAbort("Qt: {}".format(exc))
         rust_libraries = self.rust_library_options(dict(os.environ))
@@ -119,8 +113,12 @@ class WindowsBuild(_MsvcBuild):
             "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL",
             "-DCMAKE_MAP_IMPORTED_CONFIG_DEBUG=Release",
             "-DCMAKE_PREFIX_PATH={};{}".format(qt_prefix, installed)] + rust_libraries + out_dirs)
+        parallel = max(1, int((os.cpu_count() or 1) * 0.8))
+        print("[BUILD] MSBuild parallel jobs: {} of {} logical processors".format(
+            parallel, os.cpu_count() or 1), flush=True)
         if not self.compile([self.toolchain.cmake, "--build", build_dir, "--config", self.config,
-                             "--parallel", "--", "/v:minimal", "/nologo", "/nodeReuse:false"]):
+                             "--parallel", str(parallel), "--", "/v:minimal", "/nologo",
+                             "/nodeReuse:false"]):
             return False
         exe = output_dir(self.root, self.config, self.branch) / self.branch.frontend
         if not build_report.built_file_present(exe.name, exe, "binary"):

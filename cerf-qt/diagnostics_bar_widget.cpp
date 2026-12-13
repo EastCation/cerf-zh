@@ -1,4 +1,5 @@
 #include "bar_widget_source.h"
+#include "ui_translation.h"
 
 #include <cerfcore/core/cerf_emulator.h>
 #include <cerfcore/host/machine_diagnostics_channel.h>
@@ -32,31 +33,32 @@ public:
 
     std::string Tooltip() const override {
         const cerfcore::ChannelCounters c = channel_.Counters();
-        return "ILP messages: received " + std::to_string(c.received) + ", sent " + std::to_string(c.sent) +
-               "; Outcomes: accepted " + std::to_string(c.accepted) + ", unsupported " +
-               std::to_string(c.unsupported) + ", invalid " + std::to_string(c.invalid) + ", unavailable " +
-               std::to_string(c.unavailable) + ", malformed " + std::to_string(c.malformed);
+        return UiTextUtf8("ILP messages: received ") + std::to_string(c.received) + UiTextUtf8(", sent ") +
+               std::to_string(c.sent) + UiTextUtf8("; Outcomes: accepted ") + std::to_string(c.accepted) +
+               UiTextUtf8(", unsupported ") + std::to_string(c.unsupported) + UiTextUtf8(", invalid ") +
+               std::to_string(c.invalid) + UiTextUtf8(", unavailable ") + std::to_string(c.unavailable) +
+               UiTextUtf8(", malformed ") + std::to_string(c.malformed);
     }
 
     std::vector<MenuItem> Menu() override {
         std::vector<MenuItem> items{MenuItem::Info(Tooltip())};
         const uint64_t        failures = Failures(channel_.Counters());
-        MenuItem dismiss = MenuItem::Action("Dismiss rejection indicator", [this, failures] { dismissed_ = failures; });
+        MenuItem dismiss = MenuItem::Action(UiTextUtf8("Dismiss rejection indicator"), [this, failures] { dismissed_ = failures; });
         dismiss.enabled  = failures > dismissed_;
         items.push_back(std::move(dismiss));
-        const std::vector<cerfcore::ChannelSignal> signals = channel_.Signals();
-        for (std::size_t start = 0; start < signals.size(); start += kSignalsPerGroup) {
+        const std::vector<cerfcore::ChannelSignal> channel_signals = channel_.Signals();
+        for (std::size_t start = 0; start < channel_signals.size(); start += kSignalsPerGroup) {
             std::vector<MenuItem> group;
-            for (std::size_t i = start; i < start + kSignalsPerGroup && i < signals.size(); ++i) {
+            for (std::size_t i = start; i < start + kSignalsPerGroup && i < channel_signals.size(); ++i) {
                 char text[96];
-                if (signals[i].reported)
-                    std::snprintf(text, sizeof(text), "0x%08X = %llu", signals[i].id,
-                                  static_cast<unsigned long long>(signals[i].value));
+                if (channel_signals[i].reported)
+                    std::snprintf(text, sizeof(text), "0x%08X = %llu", channel_signals[i].id,
+                                  static_cast<unsigned long long>(channel_signals[i].value));
                 else
-                    std::snprintf(text, sizeof(text), "0x%08X: Not reported", signals[i].id);
+                    std::snprintf(text, sizeof(text), "0x%08X: Not reported", channel_signals[i].id);
                 group.push_back(MenuItem::Info(text));
             }
-            items.push_back(MenuItem::Submenu("Status signals " + std::to_string(start + 1), std::move(group)));
+            items.push_back(MenuItem::Submenu(UiTextUtf8("Status signals ") + std::to_string(start + 1), std::move(group)));
         }
         return items;
     }

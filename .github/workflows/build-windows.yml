@@ -11,7 +11,7 @@ jobs:
   build:
     runs-on: windows-latest
     env:
-      HOST_BRANCH: win32-x86
+      HOST_BRANCH: windows-amd64
 
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +35,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ steps.qt.outputs.path }}
-          key: qt-win7-x86-${{ steps.qt.outputs.key }}
+          key: qt-windows-x64-${{ steps.qt.outputs.key }}
 
       - uses: ./.github/actions/vcpkg-windows
         with:

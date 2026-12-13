@@ -22,7 +22,7 @@ class RustTarget:
 
 
 TARGETS = {
-    WIN32_X86: RustTarget("i686-win7-windows-msvc", rust_toolchain.NIGHTLY, True),
+    WIN32_X86: RustTarget("x86_64-pc-windows-msvc", rust_toolchain.STABLE, False),
     LINUX_AMD64: RustTarget("x86_64-unknown-linux-gnu", rust_toolchain.STABLE, False),
     LINUX_ARM64: RustTarget("aarch64-unknown-linux-gnu", rust_toolchain.STABLE, False),
     MACOS_ARM64: RustTarget("aarch64-apple-darwin", rust_toolchain.STABLE, False),
