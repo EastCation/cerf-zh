@@ -19,6 +19,8 @@ class AboutModel : public QObject, public cerfcore::Service {
     Q_PROPERTY(QString linksHtml READ LinksHtml CONSTANT)
     Q_PROPERTY(QString contributorsHeader READ ContributorsHeader CONSTANT)
     Q_PROPERTY(QString contributors READ Contributors CONSTANT)
+    Q_PROPERTY(QString translationHeader READ TranslationHeader CONSTANT)
+    Q_PROPERTY(QString translationCredits READ TranslationCredits CONSTANT)
     Q_PROPERTY(QString separator READ Separator CONSTANT)
     Q_PROPERTY(QString copyright READ Copyright CONSTANT)
     Q_PROPERTY(QString author READ Author CONSTANT)
@@ -39,6 +41,8 @@ public:
     QString      LinksHtml() const;
     QString      ContributorsHeader() const;
     QString      Contributors() const;
+    QString      TranslationHeader() const;
+    QString      TranslationCredits() const;
     QString      Separator() const;
     QString      Copyright() const;
     QString      Author() const;

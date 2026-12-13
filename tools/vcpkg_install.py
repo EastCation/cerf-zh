@@ -10,7 +10,7 @@ from host_branch import ANDROID_AMD64, ANDROID_ARM64, LINUX_AMD64, LINUX_ARM64, 
 from json_files import json_digest
 from tool_process import run_or_raise
 
-TRIPLETS = {WIN32_X86: "x64-windows", LINUX_AMD64: "x64-linux", LINUX_ARM64: "arm64-linux",
+TRIPLETS = {WIN32_X86: "x86-windows-static-md", LINUX_AMD64: "x64-linux", LINUX_ARM64: "arm64-linux",
             ANDROID_ARM64: "arm64-android", ANDROID_AMD64: "x64-android", MACOS_ARM64: "arm64-osx"}
 
 

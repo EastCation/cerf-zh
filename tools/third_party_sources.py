@@ -120,12 +120,11 @@ def qt_components(branch: str) -> List[Component]:
             for module in QT_MODULES.get(branch, ())]
 
 
-def qt_win7_components() -> List[Component]:
+def qt_windows_components() -> List[Component]:
     import qt_windows
     components = [Component(module, qt_windows.QT_VERSION,
                             [Download(qt_windows.QT_SOURCE_URL.format(qt_windows.QT_VERSION, module), sha256)])
                   for module, sha256 in qt_windows.QT_MODULES]
-    components.append(Component("qt6windows7", qt_windows.PATCH_COMMIT, [Download(qt_windows.PATCH_URL)]))
     components += [Component(module, commit, [Download(qt_windows.UPSTREAM_FIX_URL.format(module, commit))])
                    for module, commit, _path, _digest in qt_windows.UPSTREAM_FIXES]
     return components
@@ -249,7 +248,7 @@ def librashader_components(root: Path, branch: str) -> List[Component]:
 def branch_components(root: Path, branch: host_branch.HostBranch, release: Path) -> List[Component]:
     if branch.name == host_branch.MACOS_ARM64:
         return homebrew_components() + vcpkg_components(root, branch.name) + librashader_components(root, branch.name)
-    components = qt_win7_components() if branch.name == host_branch.WIN32_X86 else qt_components(branch.name)
+    components = qt_windows_components() if branch.name == host_branch.WIN32_X86 else qt_components(branch.name)
     components += vcpkg_components(root, branch.name)
     if branch.name in (host_branch.LINUX_AMD64, host_branch.LINUX_ARM64):
         components += almalinux_components(release)

@@ -60,12 +60,10 @@ def ucrt_dir(architecture: str) -> Path:
     raise DeployError("no ucrt\\DLLs\\{} under {}".format(architecture, kits))
 
 
-def vcpkg_dll_dir(root: Path, architecture: str) -> Path:
+def vcpkg_dll_dir(root: Path, architecture: str) -> Optional[Path]:
     triplet = "x64-windows" if architecture == "x64" else "x86-windows"
     directory = root / "vcpkg_installed" / triplet / triplet / "bin"
-    if not directory.is_dir():
-        raise DeployError("no vcpkg runtime DLL directory at {}".format(directory))
-    return directory
+    return directory if directory.is_dir() else None
 
 
 def _copy_dlls(source: Path, out: Path) -> int:
@@ -87,6 +85,7 @@ def deploy(root: Path, exe: Path, qt_prefix: Path, toolchain) -> None:
     ucrt = ucrt_dir(architecture)
     vcpkg = vcpkg_dll_dir(root, architecture)
     copied = _copy_dlls(runtime, exe.parent) + _copy_dlls(ucrt, exe.parent)
-    copied += _copy_dlls(vcpkg, exe.parent)
-    print("[DEPLOY] Qt from {}; {} runtime DLLs from {}, {}, and {}".format(qt_prefix, copied, runtime,
-                                                                            ucrt, vcpkg), flush=True)
+    if vcpkg is not None:
+        copied += _copy_dlls(vcpkg, exe.parent)
+    print("[DEPLOY] Qt from {}; {} runtime DLLs from {} and {}".format(qt_prefix, copied, runtime,
+                                                                     ucrt), flush=True)

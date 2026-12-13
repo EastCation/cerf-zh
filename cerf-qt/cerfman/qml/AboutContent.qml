@@ -69,6 +69,20 @@ ScrollPage {
             }
         }
 
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: Theme.spaceXXS
+
+            SecondaryLabel {
+                text: content.about.translationHeader
+            }
+            Label {
+                Layout.fillWidth: true
+                text: content.about.translationCredits
+                wrapMode: Text.Wrap
+            }
+        }
+
         LinkLabel {
             Layout.fillWidth: true
             text: content.about.copyright + HtmlText.Link(content.about.authorUrl, content.about.author)

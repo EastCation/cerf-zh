@@ -8,7 +8,7 @@ hide:
 <div class="cerf-download" markdown>
 
 === ":fontawesome-brands-windows: Windows"
-    !!! question "**Windows 7 x86 and newer** is required."
+    !!! question "**Windows 10 x86 and newer** is required."
 
     1. Open **PowerShell**
     2. Paste this command:

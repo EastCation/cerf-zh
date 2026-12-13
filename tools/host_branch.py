@@ -12,7 +12,7 @@ from product_facts import FRONTEND_NAME, PRODUCT_NAME
 
 KEY = "host_branch"
 HOST_KEY_KEY = "host_key"
-WIN32_X86 = "windows-amd64"
+WIN32_X86 = "win32-x86"
 LINUX_AMD64 = "linux-amd64"
 LINUX_ARM64 = "linux-arm64"
 MACOS_ARM64 = "macos-arm64"
@@ -49,7 +49,7 @@ class HostBranch:
 
 _BRANCHES = {
     WIN32_X86: HostBranch(
-        name=WIN32_X86, label="Windows x64", platform_dir="x64",
+        name=WIN32_X86, label="Windows", platform_dir="Win32",
         frontend=FRONTEND_NAME + ".exe",
         builds_ce_apps=True, packed_artifact=False),
     LINUX_AMD64: HostBranch(

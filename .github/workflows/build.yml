@@ -128,14 +128,14 @@ jobs:
       - name: Fetch the Windows build
         uses: actions/download-artifact@v4
         with:
-          name: ${{ steps.version.outputs.artifact-windows-amd64 }}
+          name: ${{ steps.version.outputs.artifact-win32-x86 }}
           path: ci/win32
 
       - name: Publish the Windows build to the R2 beta channel
         run: |
-          name="${{ steps.version.outputs.artifact-windows-amd64 }}"
+          name="${{ steps.version.outputs.artifact-win32-x86 }}"
           python tools/pack_release.py "ci/dist/$name.zip" ci/win32
-          python tools/publish_r2_build.py --zip="ci/dist/$name.zip" --host-branch=windows-amd64
+          python tools/publish_r2_build.py --zip="ci/dist/$name.zip" --host-branch=win32-x86
 
       - name: Fetch the Linux build
         uses: actions/download-artifact@v4

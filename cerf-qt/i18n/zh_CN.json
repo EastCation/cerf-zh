@@ -35,6 +35,7 @@
   "Cancel": "取消",
   "Cannot create device": "无法创建设备",
   "Changing this setting will render emulation broken. Expect crashes or wrong behaviour.": "更改此设置会让模拟无法正常工作。可能出现崩溃或异常行为。",
+  "Chinese translation": "中文翻译",
   "Choose a host folder to share with the guest": "选择要与客户机共享的主机文件夹",
   "Choose the state to boot.": "选择要启动的快照。",
   "Choose the state to delete.": "选择要删除的快照。",

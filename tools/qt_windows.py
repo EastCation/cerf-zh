@@ -5,7 +5,6 @@ import os
 import shutil
 import string
 import sys
-import zipfile
 from pathlib import Path
 from typing import Callable, Dict, List
 
@@ -25,10 +24,6 @@ QT_MODULES = (
 )
 QT_SOURCE_URL = ("https://download.qt.io/archive/qt/6.8/{0}/submodules/"
                  "{1}-everywhere-opensource-src-{0}.tar.xz")
-PATCH_COMMIT = "3df3aac758177b28843c4d1511a2bd7751fe82b6"
-PATCH_URL = "https://github.com/crystalidea/qt6windows7/archive/{}.zip".format(PATCH_COMMIT)
-PATCH_TREE = "e3bc950c394f42a73eb493d82b0004bbe9e89b6c0623d5e70e1eb7a655b7da7d"
-PATCH_MODULE = "qtbase"
 UPSTREAM_FIX_URL = "https://github.com/qt/{}/commit/{}.patch?full_index=1"
 UPSTREAM_FIXES = (
     ("qtdeclarative", "0e45b15f10ffc4898fe3f0f233dc1a25e46af00d", "src/quick/util/qquickdeliveryagent.cpp",
@@ -42,7 +37,7 @@ class QtBuildError(Exception):
 
 
 def prefix_dir(root: Path) -> Path:
-    return root / QT_DIR / "{}-windows-x64".format(QT_VERSION)
+    return root / QT_DIR / "{}-win32-x86".format(QT_VERSION)
 
 
 def available_prefix(root: Path, toolchain, heartbeat: Callable[[], None]) -> Path:
@@ -57,30 +52,9 @@ def available_prefix(root: Path, toolchain, heartbeat: Callable[[], None]) -> Pa
 
 
 def _wanted_stamp() -> dict:
-    return {"version": QT_VERSION, "modules": dict(QT_MODULES), "patch_commit": PATCH_COMMIT,
-            "patch_tree": PATCH_TREE, "upstream_fixes": [list(fix) for fix in UPSTREAM_FIXES],
+    return {"version": QT_VERSION, "modules": dict(QT_MODULES),
+            "upstream_fixes": [list(fix) for fix in UPSTREAM_FIXES],
             "configure": list(CONFIGURE)}
-
-
-def _patch_entries(archive: zipfile.ZipFile) -> List[tuple]:
-    entries = []
-    for name in archive.namelist():
-        relative = name.split("/", 1)[1] if "/" in name else ""
-        if relative.startswith(PATCH_MODULE + "/") and not name.endswith("/"):
-            entries.append((relative, name))
-    return sorted(entries)
-
-
-def _patch_tree(path: Path) -> str:
-    try:
-        archive = zipfile.ZipFile(str(path))
-    except zipfile.BadZipFile:
-        return ""
-    total = hashlib.sha256()
-    with archive:
-        for relative, name in _patch_entries(archive):
-            total.update(relative.encode("utf-8") + b"\0" + hashlib.sha256(archive.read(name)).digest())
-    return total.hexdigest()
 
 
 def _fix_section(patch: bytes, path: str) -> bytes:
@@ -110,8 +84,6 @@ def _fetch_sources(downloads: Path) -> Dict[str, Path]:
         archive = downloads / "{}-everywhere-opensource-src-{}.tar.xz".format(module, QT_VERSION)
         archives[module] = fetch_verified(QT_SOURCE_URL.format(QT_VERSION, module), archive, sha256, say,
                                           _curl_download)
-    archives["patches"] = fetch_verified(PATCH_URL, downloads / "qt6windows7-{}.zip".format(PATCH_COMMIT),
-                                         PATCH_TREE, say, _curl_download, _patch_tree)
     for module, commit, path, digest in UPSTREAM_FIXES:
         archives[commit] = fetch_verified(UPSTREAM_FIX_URL.format(module, commit),
                                           downloads / "{}-{}.patch".format(module, commit), digest, say,
@@ -124,12 +96,6 @@ def _unpack(archives: Dict[str, Path], src: Path) -> None:
         say("Unpacking {}".format(module))
         tar_archives.extract(archives[module], src)
         (src / "{}-everywhere-src-{}".format(module, QT_VERSION)).rename(src / module)
-    count = 0
-    with zipfile.ZipFile(str(archives["patches"])) as archive:
-        for relative, name in _patch_entries(archive):
-            (src / relative).write_bytes(archive.read(name))
-            count += 1
-    say("Applied {} qt6windows7 files to {}".format(count, PATCH_MODULE))
     apply_env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(src))
     for module, commit, path, _digest in UPSTREAM_FIXES:
         run_or_raise(["git", "-c", "core.autocrlf=false", "apply", "--include=" + path, str(archives[commit])],
@@ -142,7 +108,7 @@ def _vcvars_environment(toolchain) -> Dict[str, str]:
         "vcvarsall.bat"
     if not vcvars.is_file():
         raise QtBuildError("{} not found".format(vcvars))
-    command = '"{}" x64 -vcvars_ver={} >nul && set'.format(vcvars, toolchain.tools_version)
+    command = '"{}" x86 -vcvars_ver={} >nul && set'.format(vcvars, toolchain.tools_version)
     listing = output_or_raise('cmd /u /s /c "' + command + '"', QtBuildError,
                               "vcvarsall.bat x86 -vcvars_ver={}".format(toolchain.tools_version), encoding=None)
     env = {}
@@ -191,7 +157,7 @@ def ensure(root: Path, toolchain, heartbeat: Callable[[], None]) -> Path:
     wanted = _wanted_stamp()
     if read_json_or_none(stamp) == wanted:
         return prefix
-    say("Building Qt {} for Windows x64 into {}. The first build takes a long time.".format(
+    say("Building Qt {} for Windows x86 into {}. The first build takes a long time.".format(
         QT_VERSION, prefix))
     archives = _fetch_sources(root / QT_DIR / "downloads")
     work = root / QT_DIR / "work"

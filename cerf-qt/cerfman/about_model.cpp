@@ -63,6 +63,14 @@ QString AboutModel::Contributors() const {
 
 QString AboutModel::Separator() const { return QStringLiteral("   •   "); }
 
+QString AboutModel::TranslationHeader() const { return UiText("Chinese translation"); }
+
+QString AboutModel::TranslationCredits() const {
+    return QStringLiteral("Celestia（辉夜星瞳）· MoeRain Software Developments（萌雨社）\n"
+                          "Bilibili: space.bilibili.com/282575263    主页: www.moerain.cn\n"
+                          "汉化反馈: github.com/EastCation/cerf-zh");
+}
+
 QString AboutModel::Copyright() const {
     const int year  = QDate::currentDate().year();
     const int first = cerffrontend::kProductFirstYear;

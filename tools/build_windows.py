@@ -69,7 +69,7 @@ class _MsvcBuild(FrontendBuild):
         self.clear_for_rebuild(build_dir)
         wanted: Dict[str, str] = {
             "CMAKE_GENERATOR": generator,
-            "CMAKE_GENERATOR_PLATFORM": "x64",
+            "CMAKE_GENERATOR_PLATFORM": "Win32",
             "CMAKE_GENERATOR_TOOLSET": "{},version={}".format(tc.platform_toolset,
                                                               tc.tools_version),
             "CMAKE_GENERATOR_INSTANCE": tc.instance["installationPath"],
@@ -87,7 +87,7 @@ class _MsvcBuild(FrontendBuild):
                 print("[CMAKE] {} changed; configuring {} from scratch".format(
                     ", ".join(changed), build_dir), flush=True)
                 shutil.rmtree(build_dir)
-        self.configure(build_dir, [tc.cmake, "-S", self.root, "-B", build_dir, "-G", generator, "-A", "x64",
+        self.configure(build_dir, [tc.cmake, "-S", self.root, "-B", build_dir, "-G", generator, "-A", "Win32",
                                    "-T", wanted["CMAKE_GENERATOR_TOOLSET"],
                                    "-DCMAKE_GENERATOR_INSTANCE={}".format(wanted["CMAKE_GENERATOR_INSTANCE"]),
                                    "-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded"]
